@@ -6,158 +6,230 @@
 :root{--bg:#eef1f4;--s:#fff;--ink:#1d2733;--mu:#667585;--ln:#d5dbe1;--ac:#0f6b6b;--in:#1f6f5c;--out:#b4690e;--wa:#b3261e;color-scheme:light dark}
 @media(prefers-color-scheme:dark){:root{--bg:#161b21;--s:#1f262e;--ink:#e6ebf0;--mu:#93a0ad;--ln:#323c46;--ac:#4fb3b3;--in:#5cc4a8;--out:#e8a04a;--wa:#ff8a80}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Avenir Next",system-ui,sans-serif;height:100vh;display:grid;grid-template-columns:320px 1fr}
-aside{border-right:1px solid var(--ln);background:var(--s);display:flex;flex-direction:column;min-height:0}
-aside header{padding:14px;border-bottom:1px solid var(--ln)}
-h1{font-size:18px;margin:0 0 10px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Avenir Next",system-ui,sans-serif;min-height:100vh}
 h2{font-size:15px;margin:0 0 10px}
 input,select,textarea,button{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--ln);border-radius:6px;padding:7px 9px;width:100%}
 button{cursor:pointer;width:auto;background:var(--s)}
 button.p{background:var(--ac);color:#fff;border-color:var(--ac)}
 :focus-visible{outline:2px solid var(--ac);outline-offset:1px}
-.tabs{display:flex;gap:6px;margin:10px 0}
-.tabs button{flex:1;padding:5px}
-.tabs .on{background:var(--ink);color:var(--bg)}
-#list{overflow:auto;flex:1}
-.it{padding:10px 14px;border-bottom:1px solid var(--ln);cursor:pointer;border-left:4px solid transparent}
-.it.on{background:var(--bg)}
-.it.E{border-left-color:var(--in)}.it.U{border-left-color:var(--out)}
-.it b{display:block}.it small{color:var(--mu)}
+a{color:var(--ac)}
+/* barra in alto */
+#top{position:sticky;top:0;z-index:5;display:flex;gap:6px;align-items:center;padding:8px 20px;background:var(--s);border-bottom:1px solid var(--ln)}
+#top button{border:0;background:none;font-weight:600;padding:6px 12px;border-radius:6px}
+#top button.on{background:var(--ink);color:var(--bg)}
+#top small{color:var(--mu);margin-left:8px}
+main{padding:20px 28px 110px;max-width:1100px;margin:0 auto}
+/* home: due colonne */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:36px}
+.cols h1{font-size:30px;letter-spacing:.02em;margin:10px 0 16px;padding-bottom:8px;border-bottom:4px solid var(--c)}
+.cols h1 small{font-size:15px;color:var(--mu);font-weight:400;margin-left:8px}
+.col.E{--c:var(--in)}.col.U{--c:var(--out)}
+.row{display:flex;gap:12px;align-items:center;background:var(--s);border:1px solid var(--ln);border-radius:8px;padding:10px 14px;margin-bottom:8px;cursor:pointer}
+.row:hover{border-color:var(--c)}
+.row b{display:block}.row small{color:var(--mu)}
+.row .tx{flex:1;min-width:0}
+.row .ok{width:26px;height:26px;border-radius:50%;background:var(--in);color:#fff;display:grid;place-items:center;flex:none}
+.row .pr{color:var(--mu);font-size:13px;flex:none}
 .st{color:var(--wa);font-weight:600}
-aside footer{padding:10px 14px;border-top:1px solid var(--ln);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-aside footer small{color:var(--mu);width:100%}
-main{overflow:auto;padding:20px 28px 60px;max-width:880px}
+.empty{color:var(--mu)}
+/* barra in basso */
+#bot{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:center;padding:14px 22px;pointer-events:none}
+#bot>*{pointer-events:auto}
+#plus{width:54px;height:54px;border-radius:12px;font-size:30px;line-height:1;padding:0;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+#q{margin-left:auto;width:260px;box-shadow:0 2px 8px rgba(0,0,0,.15);background:var(--s)}
+/* schede e moduli */
 section{background:var(--s);border:1px solid var(--ln);border-radius:8px;padding:16px;margin-bottom:14px}
 .g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 label{display:block;color:var(--mu);font-size:13px}
 label input,label select,label textarea{margin-top:3px;color:var(--ink)}
 .wide{grid-column:1/-1}
-.bar{display:flex;gap:12px;align-items:center;margin-bottom:14px}
+.bar{display:flex;gap:12px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
 .bar select{width:auto;font-weight:600}
 .ck{display:flex;gap:8px;align-items:center;color:var(--ink);font-size:15px;padding:4px 0}
 .ck input{width:auto;margin:0}
-.dest{display:grid;grid-template-columns:1.3fr 1.3fr 120px;gap:6px;padding:10px 0;border-top:1px solid var(--ln)}
+.dest{display:grid;grid-template-columns:1.3fr 1.3fr 130px;gap:6px;padding:10px 0;border-top:1px solid var(--ln)}
 .dest .wide2{grid-column:1/3}.dest .wide3{grid-column:1/-1;margin:0}
 .ct{display:grid;grid-template-columns:1.2fr 1fr 1fr 1.4fr auto;gap:6px;padding:8px 0;border-top:1px solid var(--ln)}
+.ind{display:grid;grid-template-columns:2fr 2fr auto auto;gap:6px;padding:8px 0;border-top:1px solid var(--ln);align-items:center}
 .hint{color:var(--mu);font-size:13px;margin:0 0 10px}
-.hint a{color:var(--ac)}
 iframe{width:100%;height:520px;border:1px solid var(--ln);border-radius:6px;margin-top:8px;background:#fff}
-.empty{color:var(--mu);margin-top:40px}
 .del{margin-left:auto;color:var(--wa)}
+.wrap{max-width:880px}
+.two{display:grid;grid-template-columns:300px 1fr;gap:20px;align-items:start}
+.sl .it{padding:9px 12px;border:1px solid var(--ln);border-radius:8px;background:var(--s);margin-bottom:6px;cursor:pointer}
+.sl .it.on{border-color:var(--ac)}.sl .it small{color:var(--mu);display:block}
 dialog{background:var(--s);color:var(--ink);border:1px solid var(--ln);border-radius:8px;width:min(640px,92vw)}
-dialog textarea{height:180px}
-@media(max-width:760px){body{grid-template-columns:1fr;height:auto}aside{max-height:45vh}.g,.dest,.ct{grid-template-columns:1fr}.dest .wide2{grid-column:auto}}
+dialog textarea{height:160px}
+@media(max-width:820px){.cols,.two,.g,.dest,.ct,.ind{grid-template-columns:1fr}.dest .wide2{grid-column:auto}#q{width:150px}main{padding:16px 14px 110px}}
 </style></head><body>
-<aside>
- <header><h1>Riorientamenti</h1>
-  <input id="q" placeholder="Cerca" oninput="Q=this.value;list()">
-  <div class="tabs" id="tabs"></div>
-  <button class="p" id="addb" style="width:100%" onclick="add()">+ Nuovo studente</button></header>
- <div id="list"></div>
- <footer><button class="p" onclick="backup()">Salva backup</button><button onclick="$('#dl').showModal()">Impostazioni</button><small id="bk"></small></footer>
-</aside>
+<nav id="top"></nav>
 <main id="main"></main>
-<datalist id="sc"></datalist><datalist id="ad"></datalist>
+<div id="bot"><button class="p" id="plus" title="Nuovo studente" aria-label="Nuovo studente" onclick="$('#nw').showModal()">+</button><input id="q" placeholder="Cerca" oninput="Q=this.value;onSearch()"></div>
+<datalist id="sc"></datalist><datalist id="adm"></datalist>
+<dialog id="nw"><h2>Nuovo studente</h2><p class="hint">Che tipo di pratica è?</p>
+ <button class="p" onclick="add('Entrata')">Entrata</button> <button class="p" onclick="add('Uscita')">Uscita</button> <button onclick="$('#nw').close()">Annulla</button></dialog>
 <dialog id="dl"><h2>Backup</h2>
- <p class="hint">Cartella di destinazione: <b id="dn">nessuna</b>. "Salva backup" scrive qui un file con la data del giorno, PDF compresi. La scelta della cartella funziona in Chrome ed Edge; in Safari il file viene scaricato.</p>
+ <p class="hint">Cartella di destinazione: <b id="dn">nessuna</b>. "Backup" scrive qui un file con la data del giorno, PDF compresi. La scelta della cartella funziona in Chrome ed Edge; in Safari il file viene scaricato.</p>
  <button onclick="pickDir()">Scegli cartella</button>
  <label style="display:inline-block;margin-left:8px">Ripristina da file <input type="file" accept=".json" onchange="imp(this)"></label>
- <h2 style="margin-top:18px">Elenchi</h2>
- <p class="hint">Un elemento per riga. Puoi sempre scrivere anche una scuola che non è in elenco: gli elenchi iniziali vanno verificati.</p>
- <label>Scuole<textarea id="tsc"></textarea></label>
- <label>Indirizzi<textarea id="tad"></textarea></label>
- <p><button class="p" onclick="saveLists()">Salva elenchi</button> <button onclick="$('#dl').close()">Chiudi</button></p></dialog>
+ <h2 style="margin-top:18px">Avvisi</h2>
+ <label>Segnala le pratiche ferme dopo (giorni)<input id="stl" type="number" min="1" style="width:100px" onchange="db.stale=Math.max(1,+this.value||10);save();render()"></label>
+ <h2 style="margin-top:18px">Elenco scuole</h2>
+ <p class="hint">Aggiunge le scuole dell'elenco iniziale (sito della Provincia) che hai eliminato o che mancano. Non tocca quelle esistenti.</p>
+ <button onclick="restoreSeed()">Aggiungi scuole mancanti</button>
+ <p style="margin-top:16px"><button onclick="$('#dl').close()">Chiudi</button></p></dialog>
 <script>
 const $=s=>document.querySelector(s),esc=x=>String(x??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const uid=()=>"x"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const CH={Entrata:["Colloquio con la famiglia","Riportare al dirigente","Risentire la famiglia","Aggiornare il drive della segreteria (se disponibile)"],Uscita:["Colloquio con la famiglia (se richiesto)"]};
-const STALE=10; // giorni senza aggiornamenti prima dell'avviso
-let db={students:[],contacts:{},schools:"Liceo Ariosto-Spallanzani (Reggio Emilia)|Liceo Matilde di Canossa (Reggio Emilia)|Liceo Aldo Moro (Reggio Emilia)|IIS Nobili (Reggio Emilia)|IIS Pascal (Reggio Emilia)|IIS Galvani-Iodi (Reggio Emilia)|IIS Motti (Reggio Emilia)|IIS Chierici (Reggio Emilia)|IIS Filippo Re (Reggio Emilia)|IIS Silvio d'Arzo (Montecchio Emilia)|IIS Cattaneo-Dall'Aglio (Castelnovo ne' Monti)|Liceo Corso (Correggio)|IIS Einaudi (Correggio)|IIS Gobetti (Scandiano)|IIS Carrara (Guastalla)".split("|"),
-addr:"Liceo classico|Liceo scientifico|Liceo scientifico scienze applicate|Liceo linguistico|Liceo scienze umane|Liceo scienze umane economico-sociale|Liceo artistico|Liceo musicale e coreutico|Tecnico AFM (amministrazione, finanza e marketing)|Tecnico RIM (relazioni internazionali)|Tecnico SIA (sistemi informativi aziendali)|Tecnico turismo|Tecnico meccanica e meccatronica|Tecnico elettronica ed elettrotecnica|Tecnico informatica e telecomunicazioni|Tecnico chimica e biotecnologie|Tecnico costruzioni, ambiente e territorio|Tecnico grafica e comunicazione|Tecnico agraria e agroalimentare|Professionale servizi commerciali|Professionale manutenzione e assistenza tecnica|Professionale sanità e assistenza sociale|Professionale enogastronomia e ospitalità|Professionale agricoltura e sviluppo rurale|Professionale made in Italy".split("|")};
-let sel=null,csel=null,tab="Entrata",Q="",CL=[];
+// ---- elenco iniziale: scuole, indirizzi e PDF dei curricoli (sito Provincia di Reggio Emilia, "La Provincia che orienta")
+const B="https://www.provincia.re.it/wp-content/uploads/2025/12/";
+const S=(nome,comune,via,tel,email,sito,ind)=>({id:uid(),nome,comune,via,tel,email,sito,ind:ind.map(([n,f])=>({n,u:f?B+f+".pdf":""})),ct:[]});
+const SEED=()=>[
+S("Liceo A. Moro","Reggio Emilia","Via XX Settembre 5","0522 517384","reps03000b@istruzione.it","http://www.liceomoro.edu.it",[["Liceo scientifico","33-34_Moro"],["Liceo scientifico opzione scienze applicate","35_Moro"],["Liceo linguistico","36_Moro"],["Liceo linguistico Esabac","37_Moro"],["Liceo linguistico con potenziamento in diritto internazionale e CLIL","38_Moro"]]),
+S("IIS A. Motti","Reggio Emilia","Via Gastinelli 1/B","0522 383201","reis00800r@istruzione.it","https://www.motti.edu.it",[["Liceo delle scienze umane opzione economico-sociale","97_Motti"],["Tecnico turismo","98_Motti"],["Professionale enogastronomia e ospitalità alberghiera","99-105_Motti"]]),
+S("IIS A. Zanelli e A. Secchi","Reggio Emilia","Via F.lli Rosselli 41/1","0522 280340","itazanelli@itazanelli.it","http://www.zanelli.edu.it/",[["Liceo scientifico opzione scienze applicate","67-68_Zanelli"],["Tecnico chimica, materiali e biotecnologie sanitarie","69-74_Zanelli"],["Tecnico costruzioni, ambiente e territorio","69-74_Zanelli"],["Tecnico agraria, agroalimentare e agroindustria","69-74_Zanelli"],["Professionale agricoltura, sviluppo rurale e gestione risorse forestali","75-76_Zanelli"]]),
+S("IIS B. Pascal","Reggio Emilia","Via Makallè 12","0522 512351","reis01600q@istruzione.it","https://www.pascal.edu.it/",[["Liceo artistico indirizzo grafica","62_Pascal"],["Liceo scientifico opzione scienze applicate","63_Pascal"],["Tecnico informatica e telecomunicazioni (informatica)","64_Pascal"],["Tecnico AFM (relazioni internazionali per il marketing)","65_Pascal"]]),
+S("IP Filippo Re","Reggio Emilia","Viale Trento Trieste 4","0522 437981","rerc01000p@istruzione.it","https://www.ipsscfilippore.edu.it",[["Professionale servizi commerciali","94-95_FilippoRe"]]),
+S("IP Galvani-Iodi","Reggio Emilia","Via Canalina 21","0522 325711","reri090008@istruzione.it","https://www.galvaniiodi.it",[["Professionale servizi per la sanità e l'assistenza sociale","107-109_GalvaniIodi"],["Professionale odontotecnico","107-109_GalvaniIodi"],["Professionale ottico","107-109_GalvaniIodi"]]),
+S("IIS L. Nobili","Reggio Emilia","Via Makallè 10","0522 921433","info@iisnobili.edu.it","https://www.iisnobili.edu.it",[["Tecnico meccanica, meccatronica ed energia","78-82_Nobili"],["Tecnico elettronica ed elettrotecnica","78-82_Nobili"],["Tecnico sistema moda","78-82_Nobili"],["Professionale made in Italy (moda)","83-84_Nobili"],["Professionale manutenzione e assistenza tecnica","83-84_Nobili"]]),
+S("Liceo Matilde di Canossa","Reggio Emilia","Via Makallè 18","0522 271223","orientamentoiningresso@liceocanossa.edu.it","https://www.liceocanossa.edu.it",[["Liceo linguistico","40_Canossa"],["Liceo linguistico Esabac","41_Canossa"],["Liceo scienze umane","42_Canossa"],["Liceo scienze umane opzione economico-sociale","43_Canossa"],["Liceo coreutico","44_Canossa"]]),
+S("IIS Scaruffi-Levi-Tricolore","Reggio Emilia e Rivalta","","","","",[["Tecnico AFM (Reggio Emilia e Rivalta)","87-92_Scaruffi"],["Tecnico AFM sistemi informativi aziendali (Reggio Emilia)","87-92_Scaruffi"],["Tecnico AFM relazioni internazionali per il marketing (Rivalta)","87-92_Scaruffi"]]),
+S("Liceo artistico G. Chierici","Reggio Emilia","Viale L. Nobili 1","0522 432950","resd01000l@liceochierici-re.edu.it","https://www.liceochierici-re.edu.it/",[["Liceo artistico design","46-50_Chierici"],["Liceo artistico architettura e ambiente","46-50_Chierici"],["Liceo artistico arti figurative","46-50_Chierici"],["Liceo artistico audiovisivo e multimediale","46-50_Chierici"]]),
+S("Liceo Ariosto-Spallanzani","Reggio Emilia","Piazzetta Pignedoli 2","0522 438046","segreteria@liceoariostospallanzani-re.edu.it","http://www.liceoariostospallanzani-re.edu.it",[["Liceo classico","21-25_AriostoSpallanzani"],["Liceo scientifico","26-30_AriostoSpallanzani"],["Liceo scientifico sportivo","31_AriostoSpallanzani"]]),
+S("Liceo paritario IESS","Reggio Emilia","Piazza Prampolini 2/A","0522 423155","segreteria@iess.it","http://www.iess.it",[["Liceo linguistico relazioni internazionali","52_IESS"],["Liceo scientifico scienze applicate","53_IESS"],["Liceo scientifico scienze applicate tecnologie digitali","54_IESS"],["Liceo scienze umane economico-sociale scienze economiche","55_IESS"],["Liceo scienze umane economico-sociale","56_IESS"]]),
+S("Polo paritario IEXS","Reggio Emilia","Via Gandhi 8","0522 527494","scrivici@iexs.it","https://www.iexs.it",[["Liceo scienze umane economico-sociale","58_IEXS"],["Liceo scientifico H-STEAM scienze applicate","59_IEXS"],["Tecnico informatica e coding","60_IEXS"]]),
+S("IIS Cattaneo-Dall'Aglio","Castelnovo ne' Monti","Via G. Impastato 3","0522 812049","reis00200t@istruzione.it","https://www.cattaneodallaglio.edu.it",[["Liceo scientifico","113_CattaneoDallAglio"],["Liceo linguistico","114_CattaneoDallAglio"],["Liceo scienze umane opzione economico-sociale","115_CattaneoDallAglio"],["Tecnico AFM","116_CattaneoDallAglio"],["Tecnico costruzioni, ambiente e territorio","117-120_CattaneoDallAglio"],["Tecnico elettronica ed elettrotecnica (automazione)","117-120_CattaneoDallAglio"],["Tecnico elettronica ed elettrotecnica (elettrotecnica)","117-120_CattaneoDallAglio"],["Tecnico informatica e telecomunicazioni (telecomunicazioni)","117-120_CattaneoDallAglio"]]),
+S("IIS N. Mandela","Castelnovo ne' Monti","Via Morandi 4","0522 612328","reis014004@istruzione.it","https://www.iiscastelnovonemonti.edu.it",[["Tecnico turismo","122_Mandela"],["Professionale agricoltura e sviluppo rurale","123-128_Mandela"],["Professionale servizi per la sanità e l'assistenza sociale","123-128_Mandela"],["Professionale enogastronomia e ospitalità alberghiera","123-128_Mandela"],["Professionale made in Italy","123-128_Mandela"]]),
+S("IIS L. Einaudi","Correggio","Via Prati 2","0522 693271","info@einaudicorreggio.edu.it","https://www.einaudicorreggio.edu.it",[["Tecnico AFM","140-142_Einaudi"],["Tecnico AFM relazioni internazionali per il marketing","140-142_Einaudi"],["Tecnico AFM sistemi informativi aziendali","140-142_Einaudi"],["Tecnico meccanica, meccatronica ed energia","143-145_Einaudi"],["Tecnico meccanica, meccatronica ed energia (tecnologie delle materie plastiche)","143-145_Einaudi"],["Tecnico informatica e telecomunicazioni (informatica)","143-145_Einaudi"]]),
+S("Liceo R. Corso","Correggio","Via Roma 15","0522 692437","liceocorso@liceocorso.edu.it","http://www.liceocorso.edu.it",[["Liceo classico","130_LiceoCorso"],["Liceo scientifico","131_LiceoCorso"],["Liceo scientifico opzione scienze applicate","132_LiceoCorso"],["Liceo linguistico","133_LiceoCorso"],["Liceo scienze umane","134_LiceoCorso"]]),
+S("Liceo paritario San Tomaso d'Aquino","Correggio","Via Contarelli 5","0522 692782","segreteria@santomaso.org","http://www.santomaso.org",[["Liceo scienze umane","136_SanTomaso"],["Liceo scienze umane opzione economico-sociale","137_SanTomaso"],["Professionale servizi per la sanità e l'assistenza sociale","138_SanTomaso"]]),
+S("IIS B. Russell","Guastalla","Via Sacco e Vanzetti 1","0522 824577","reis006005@istruzione.it","https://www.russell.edu.it/",[["Liceo scientifico","157-158_Russell"],["Liceo linguistico","159_Russell"],["Liceo scienze umane opzione economico-sociale","160_Russell"],["Tecnico AFM","161-163_Russell"],["Tecnico AFM relazioni internazionali per il marketing","161-163_Russell"],["Tecnico meccanica, meccatronica ed energia","164-166_Russell"]]),
+S("IP M. Carrara","Guastalla","Via Sacco e Vanzetti 1","0522 824682","rerf070004@istruzione.it","https://www.ipscarrara.edu.it",[["Professionale servizi per la sanità e l'assistenza sociale","168-170_Carrara"],["Professionale servizi commerciali","168-170_Carrara"],["Professionale manutenzione e assistenza tecnica","168-170_Carrara"]]),
+S("IIS S. D'Arzo","Montecchio Emilia e Sant'Ilario d'Enza","Via Strada S. Ilario 28/C","0522 866198","reis00400d@istruzione.it","https://www.istitutodarzo.edu.it/",[["Liceo scientifico (Montecchio)","172_DArzo"],["Tecnico AFM relazioni internazionali per il marketing (Montecchio)","173-174_DArzo"],["Tecnico informatica e telecomunicazioni (Montecchio)","175-176_DArzo"],["Tecnico meccanica, meccatronica ed energia (Montecchio)","175-176_DArzo"],["Professionale manutenzione e assistenza tecnica (Montecchio)","177_DArzo"],["Tecnico grafica e comunicazione (Sant'Ilario)","178_DArzo"],["Professionale made in Italy ambito grafico (Sant'Ilario)","179_DArzo"]]),
+S("Liceo paritario San Gregorio Magno","Sant'Ilario d'Enza","Via Mons. Pietro Margini 1","0522 671771","liceosangregorio@immaginache.it","http://www.immaginache.it",[["Liceo scientifico","181_SanGregorioMagno"],["Liceo scienze umane","182_SanGregorioMagno"]]),
+S("IIS P. Gobetti","Scandiano","Via della Repubblica 41","0522 855485","reis00300n@istruzione.it","http://www.istitutogobetti.edu.it/",[["Liceo scientifico","184_Gobetti"],["Liceo linguistico","185_Gobetti"],["Tecnico AFM relazioni internazionali per il marketing","186-187_Gobetti"],["Tecnico informatica e telecomunicazioni (informatica)","188-189_Gobetti"],["Tecnico meccanica, meccatronica ed energia","188-189_Gobetti"],["Professionale manutenzione e assistenza tecnica","190_Gobetti"],["Professionale servizi per la sanità e l'assistenza sociale","191_Gobetti"]])];
+const OLD_DEFAULT="Liceo Ariosto-Spallanzani (Reggio Emilia)|Liceo Matilde di Canossa (Reggio Emilia)|Liceo Aldo Moro (Reggio Emilia)|IIS Nobili (Reggio Emilia)|IIS Pascal (Reggio Emilia)|IIS Galvani-Iodi (Reggio Emilia)|IIS Motti (Reggio Emilia)|IIS Chierici (Reggio Emilia)|IIS Filippo Re (Reggio Emilia)|IIS Silvio d'Arzo (Montecchio Emilia)|IIS Cattaneo-Dall'Aglio (Castelnovo ne' Monti)|Liceo Corso (Correggio)|IIS Einaudi (Correggio)|IIS Gobetti (Scandiano)|IIS Carrara (Guastalla)".split("|");
+let db={students:[],sc:null,stale:10};
+let view="home",sel=null,ssel=null,Q="";
 const cur=()=>db.students.find(s=>s.id===sel);
+const csc=()=>db.sc.find(x=>x.id===ssel);
 const chk=s=>(s.check[s.tipo]=s.check[s.tipo]||[]);
-// --- archiviazione locale (IndexedDB, solo nel browser di questo computer)
+const findSc=n=>{n=String(n||"").trim().toLowerCase();return n?db.sc.find(x=>x.nome.toLowerCase()===n):null};
+const findInd=(sn,n)=>{const s=findSc(sn);n=String(n||"").trim().toLowerCase();return s&&n?s.ind.find(i=>i.n.toLowerCase()===n):null};
+const indOpts=sn=>{const s=findSc(sn),l=s?s.ind.map(i=>i.n):[...new Set(db.sc.flatMap(x=>x.ind.map(i=>i.n)))].sort();return l.map(x=>`<option value="${esc(x)}">`).join("")};
+// ---- archiviazione locale (IndexedDB, solo nel browser di questo computer)
 const idb=()=>new Promise((r,j)=>{const q=indexedDB.open("riorient",1);q.onupgradeneeded=()=>q.result.createObjectStore("k");q.onsuccess=()=>r(q.result);q.onerror=j});
 const kget=async k=>{const d=await idb();return new Promise(r=>{const g=d.transaction("k").objectStore("k").get(k);g.onsuccess=()=>r(g.result);g.onerror=()=>r()})};
-const kput=async(k,v)=>{const d=await idb();return new Promise((r,j)=>{const t=d.transaction("k","readwrite");t.objectStore("k").put(v,k);t.oncomplete=r;t.onerror=j})};
-async function load(){try{const v=await kget("db");if(v)db=v}catch(e){alert("Archivio locale non disponibile: i dati non verranno salvati.")}
- db.contacts=db.contacts||{};db.students.forEach(s=>{if(Array.isArray(s.check))s.check={[s.tipo]:s.check};s.check=s.check||{}})}
+const kput=async(k,v)=>{const d=await idb();return new Promise((r,j)=>{const t=d.transaction("k","readwrite");t.objectStore("k").put(db,k);t.oncomplete=r;t.onerror=j})};
+const kputv=async(k,v)=>{const d=await idb();return new Promise((r,j)=>{const t=d.transaction("k","readwrite");t.objectStore("k").put(v,k);t.oncomplete=r;t.onerror=j})};
+function migrate(){
+ db.students=db.students||[];db.stale=db.stale||10;
+ db.students.forEach(s=>{if(Array.isArray(s.check))s.check={[s.tipo]:s.check};s.check=s.check||{};s.dest=s.dest||[]});
+ if(!db.sc){db.sc=SEED();
+  const old=db.contacts||{};
+  (db.schools||[]).filter(n=>!OLD_DEFAULT.includes(n)).concat(Object.keys(old).filter(n=>!OLD_DEFAULT.includes(n)||(old[n]||[]).length)).forEach(n=>{if(!findSc(n))db.sc.push({id:uid(),nome:n,comune:"",via:"",tel:"",email:"",sito:"",ind:[],ct:[]})});
+  Object.keys(old).forEach(n=>{const s=findSc(n);if(s&&!s.ct.length)s.ct=old[n]});
+  (db.addr||[]).forEach(()=>{});
+  delete db.schools;delete db.contacts;delete db.addr}
+}
+async function load(){try{const v=await kget("db");if(v)db=v}catch(e){alert("Archivio locale non disponibile: i dati non verranno salvati.")}migrate();save()}
 let tm;function save(){clearTimeout(tm);tm=setTimeout(()=>kput("db",db).catch(()=>alert("Salvataggio non riuscito. Scarica un backup.")),300)}
-// --- backup in cartella scelta una volta sola
+function restoreSeed(){let n=0;SEED().forEach(s=>{if(!findSc(s.nome)){db.sc.push(s);n++}});save();render();alert(n?n+" scuole aggiunte.":"Nessuna scuola mancante.")}
+// ---- backup in cartella scelta una volta sola
 async function dirName(){try{const h=await kget("dir");$("#dn").textContent=h?h.name:"nessuna"}catch(e){}
- $("#bk").textContent=db.lastBackup?"Ultimo backup: "+new Date(db.lastBackup).toLocaleString("it-IT",{dateStyle:"short",timeStyle:"short"}):"Nessun backup ancora"}
+ $("#stl").value=db.stale;nav()}
 async function pickDir(){if(!window.showDirectoryPicker){alert("Questo browser non permette di scegliere una cartella: usa Chrome o Edge.");return}
- try{const h=await showDirectoryPicker({mode:"readwrite"});await kput("dir",h);dirName();return h}catch(e){}}
+ try{const h=await showDirectoryPicker({mode:"readwrite"});await kputv("dir",h);dirName();return h}catch(e){}}
 async function backup(){
  if(!window.showDirectoryPicker){exp();return}
  let h=await kget("dir");if(!h)h=await pickDir();if(!h)return;
  try{const o={mode:"readwrite"};if(await h.queryPermission(o)!=="granted"&&await h.requestPermission(o)!=="granted")return;
   const f=await h.getFileHandle("riorientamenti-"+new Date().toISOString().slice(0,10)+".json",{create:true}),w=await f.createWritable();
-  await w.write(JSON.stringify(db));await w.close();db.lastBackup=Date.now();save();dirName()}
+  await w.write(JSON.stringify(db));await w.close();db.lastBackup=Date.now();save();nav()}
  catch(e){alert("Backup non riuscito: "+e.message)}}
-function exp(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:"application/json"}));a.download="riorientamenti-"+new Date().toISOString().slice(0,10)+".json";a.click();db.lastBackup=Date.now();save();dirName()}
-function imp(i){const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.students)throw 0;if(confirm("Il ripristino sostituisce tutti i dati attuali. Continuare?")){db=d;db.contacts=db.contacts||{};db.students.forEach(s=>{if(Array.isArray(s.check))s.check={[s.tipo]:s.check};s.check=s.check||{}});save();sel=null;csel=null;fill();list();render();$("#dl").close()}}catch(e){alert("File non valido.")}};r.readAsText(f)}
-// --- elenco a sinistra
+function exp(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:"application/json"}));a.download="riorientamenti-"+new Date().toISOString().slice(0,10)+".json";a.click();db.lastBackup=Date.now();save();nav()}
+function imp(i){const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.students)throw 0;if(confirm("Il ripristino sostituisce tutti i dati attuali. Continuare?")){db=d;migrate();save();view="home";sel=ssel=null;render();dirName();$("#dl").close()}}catch(e){alert("File non valido.")}};r.readAsText(f)}
+// ---- navigazione
+function nav(){const bk=db.lastBackup?"ultimo "+new Date(db.lastBackup).toLocaleString("it-IT",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"nessun backup";
+ $("#top").innerHTML=`<button class="${view==="home"?"on":""}" onclick="go('home')">Pratiche</button><button onclick="backup()">Backup</button><button class="${view==="schools"?"on":""}" onclick="go('schools')">Scuole</button><button onclick="$('#dl').showModal()">Impostazioni</button><small>${bk}</small>`}
+function go(v){view=v;if(v!=="student")sel=null;render()}
+function render(){nav();$("#plus").style.display=view==="home"?"":"none";$("#q").style.display=view==="student"?"none":"";
+ $("#sc").innerHTML=db.sc.slice().sort((a,b)=>a.nome.localeCompare(b.nome)).map(x=>`<option value="${esc(x.nome)}">`).join("");
+ if(view==="home")home();else if(view==="student")form();else schools()}
+function onSearch(){view==="home"?home():view==="schools"?slist():0}
+// ---- home: due colonne
+const prog=s=>{const t=CH[s.tipo].length+(s.tipo==="Uscita"?s.dest.length:0),d=CH[s.tipo].filter((_,i)=>chk(s)[i]).length+(s.tipo==="Uscita"?s.dest.filter(x=>x.sentita).length:0);return{t,d,ok:!!s.chiusa||(t>0&&d===t&&(s.tipo==="Entrata"||s.dest.length>0))}};
 const days=s=>Math.floor((Date.now()-s.upd)/864e5);
-function go(t){tab=t;if(t!=="Contatti"&&cur()&&cur().tipo!==t)sel=null;list();render()}
-const render=()=>tab==="Contatti"?cform():form();
-function list(){
- $("#tabs").innerHTML=["Entrata","Uscita","Contatti"].map(t=>`<button class="${t===tab?"on":""}" onclick="go('${t}')">${t}</button>`).join("");
- $("#addb").style.display=tab==="Contatti"?"none":"";
- const q=Q.toLowerCase();
- if(tab==="Contatti"){CL=[...new Set([...db.schools,...Object.keys(db.contacts)])].filter(x=>x.toLowerCase().includes(q)).sort((a,b)=>a.localeCompare(b));
-  $("#list").innerHTML=CL.map((n,i)=>{const c=(db.contacts[n]||[]).length;return `<div class="it ${n===csel?"on":""}" onclick="csel=CL[${i}];list();cform()"><b>${esc(n)}</b><small>${c?c+(c>1?" contatti":" contatto"):"nessun contatto"}</small></div>`}).join("")}
- else{const a=db.students.filter(s=>s.tipo===tab&&(s.nome+" "+s.cognome+" "+s.scuola).toLowerCase().includes(q)).sort((x,y)=>(x.cognome||"").localeCompare(y.cognome||""));
-  $("#list").innerHTML=a.map(s=>{const n=CH[s.tipo],d=n.filter((_,i)=>chk(s)[i]).length,g=days(s);
-   return `<div class="it ${s.tipo[0]} ${s.id===sel?"on":""}" onclick="sel='${s.id}';list();form()"><b>${esc(s.cognome)} ${esc(s.nome)||"(senza nome)"}</b><small>${s.classe}ª · ${esc(s.scuola)||"scuola?"}<br>${s.chiusa?"Chiusa":d+"/"+n.length+" passi"}${!s.chiusa&&g>=STALE?` · <span class="st">fermo da ${g} giorni</span>`:""}</small></div>`}).join("")||'<p class="empty" style="padding:0 14px">Nessuno studente.</p>'}
- fill()}
-function fill(){$("#sc").innerHTML=db.schools.map(x=>`<option value="${esc(x)}">`).join("");$("#ad").innerHTML=db.addr.map(x=>`<option value="${esc(x)}">`).join("");$("#tsc").value=db.schools.join("\n");$("#tad").value=db.addr.join("\n")}
-// --- studenti
-function add(){const s={id:"s"+Date.now(),tipo:tab,nome:"",cognome:"",scuola:"",indirizzo:"",classe:"1",check:{},dest:[],upd:Date.now()};db.students.push(s);sel=s.id;save();list();form()}
-function u(k,v){const s=cur();s[k]=v;s.upd=Date.now();save();list()}
-function setTipo(v){const s=cur();s.tipo=v;s.upd=Date.now();tab=v;save();list();form()}
-function ck(i,v){const s=cur();chk(s)[i]=v;s.upd=Date.now();save();list()}
-function ud(i,k,v){const s=cur();s.dest[i][k]=v;s.upd=Date.now();save();list();if(k==="scuola")$("#dc"+i).innerHTML=cinfo(v)}
+function home(){
+ const q=Q.toLowerCase(),m=$("#main");
+ m.innerHTML=`<div class="cols">${["Entrata","Uscita"].map(t=>{
+  const a=db.students.filter(s=>s.tipo===t&&(s.nome+" "+s.cognome+" "+s.scuola).toLowerCase().includes(q)).map(s=>({s,p:prog(s)})).sort((x,y)=>(x.p.ok-y.p.ok)||(x.s.cognome||"").localeCompare(y.s.cognome||""));
+  return `<div class="col ${t[0]}"><h1>${t.toUpperCase()}<small>${a.length}</small></h1>${a.map(({s,p})=>{const g=days(s);
+   return `<div class="row" onclick="open_('${s.id}')"><div class="tx"><b>${esc(s.cognome)} ${esc(s.nome)||"(senza nome)"}</b><small>${s.classe}ª · ${esc(s.scuola)||"scuola?"}${!p.ok&&g>=db.stale?` · <span class="st">fermo da ${g} giorni</span>`:""}</small></div>${p.ok?`<span class="ok" title="Completata"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 7.5l3.2 3L12 3.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`:`<span class="pr">${p.d}/${p.t}</span>`}</div>`}).join("")||'<p class="empty">Nessuno studente.</p>'}</div>`}).join("")}</div>`}
+function open_(id){sel=id;view="student";render()}
+function add(t){$("#nw").close();const s={id:uid(),tipo:t,nome:"",cognome:"",scuola:"",indirizzo:"",classe:"1",check:{},dest:[],upd:Date.now()};db.students.push(s);save();open_(s.id)}
+// ---- scheda studente
+function u(k,v){const s=cur();s[k]=v;s.upd=Date.now();save()}
+function ck(i,v){const s=cur();chk(s)[i]=v;s.upd=Date.now();save()}
+function ud(i,k,v){const s=cur();s.dest[i][k]=v;s.upd=Date.now();save();if(k==="scuola"||k==="ind")dinfo(i)}
 function adddest(){const s=cur();s.dest.push({scuola:"",ind:"",sentita:false,esito:"Da contattare",nota:""});s.upd=Date.now();save();form()}
 function dd(i){const s=cur();s.dest.splice(i,1);save();form()}
-function del(){const s=cur();if(confirm("Eliminare definitivamente "+s.cognome+" "+s.nome+"?")){db.students=db.students.filter(x=>x!==s);sel=null;save();list();form()}}
+function del(){const s=cur();if(confirm("Eliminare definitivamente "+s.cognome+" "+s.nome+"?")){db.students=db.students.filter(x=>x!==s);save();go("home")}}
+function setTipo(v){const s=cur();s.tipo=v;s.upd=Date.now();save();form()}
 function up(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const s=cur();s.pdf={name:f.name,data:r.result};s.upd=Date.now();save();form()};r.readAsDataURL(f)}
 function rmpdf(){const s=cur();delete s.pdf;save();form()}
 const o=(v,c)=>`<option ${v==c?"selected":""}>${v}</option>`;
-function fi(l,k,dl,cls){const s=cur();return `<label class="${cls||""}">${l}<input value="${esc(s[k])}" ${dl?`list="${dl}"`:""} oninput="u('${k}',this.value)"></label>`}
-function cinfo(n){const c=(db.contacts[n]||[]);if(!n)return"";
- return c.length?"Contatti: "+c.map(x=>[esc(x.n),esc(x.r),x.t?`<a href="tel:${esc(x.t)}">${esc(x.t)}</a>`:"",x.e?`<a href="mailto:${esc(x.e)}">${esc(x.e)}</a>`:""].filter(Boolean).join(", ")).join(" · "):"Nessun contatto salvato."}
+function fi(l,k,dl,cls){const s=cur();return `<label class="${cls||""}">${l}<input value="${esc(s[k])}" ${dl?`list="${dl}"`:""} oninput="u('${k}',this.value);${k==="scuola"||k==="indirizzo"?"minfo()":""}"></label>`}
+const lnk=(sn,n)=>{const i=findInd(sn,n);return i&&i.u?`<a href="${esc(i.u)}" target="_blank" rel="noopener">Apri il curricolo</a>`:""};
+function cinfo(sn){const s=findSc(sn);if(!sn||!s)return sn?"Scuola non in elenco: aggiungila da Scuole per avere indirizzi e contatti.":"";
+ const c=s.ct.map(x=>[esc(x.n),esc(x.r),x.t?`<a href="tel:${esc(x.t)}">${esc(x.t)}</a>`:"",x.e?`<a href="mailto:${esc(x.e)}">${esc(x.e)}</a>`:""].filter(Boolean).join(", ")).join(" · ");
+ return (c?"Contatti: "+c:"Nessun contatto di riferimento.")+` · Segreteria: ${s.tel?`<a href="tel:${esc(s.tel)}">${esc(s.tel)}</a>`:"n.d."} <a href="#" onclick="goS('${s.id}');return false">Gestisci</a>`}
+function minfo(){const s=cur(),e=$("#mi");if(e)e.innerHTML=lnk(s.scuola,s.indirizzo);$("#adm").innerHTML=indOpts(s.scuola)}
+function dinfo(i){const d=cur().dest[i],e=$("#dc"+i);if(e)e.innerHTML=[lnk(d.scuola,d.ind),cinfo(d.scuola)].filter(Boolean).join(" · ");$("#ad"+i).innerHTML=indOpts(d.scuola)}
 function form(){
- const s=cur(),m=$("#main");if(!s){m.innerHTML='<p class="empty">Seleziona uno studente o aggiungine uno nuovo.</p>';return}
+ const s=cur(),m=$("#main");if(!s){go("home");return}
  const y=+s.classe<=2;
- m.innerHTML=`<div class="bar"><select onchange="setTipo(this.value)">${["Entrata","Uscita"].map(t=>o(t,s.tipo)).join("")}</select>
+ m.innerHTML=`<div class="wrap"><div class="bar"><button onclick="go('home')">← Pratiche</button><select onchange="setTipo(this.value)">${["Entrata","Uscita"].map(t=>o(t,s.tipo)).join("")}</select>
  <label class="ck"><input type="checkbox" ${s.chiusa?"checked":""} onchange="u('chiusa',this.checked)">Pratica chiusa</label><button class="del" onclick="del()">Elimina</button></div>
- <section><h2>Studente</h2><div class="g">${fi("Nome","nome")}${fi("Cognome","cognome")}${fi("Scuola frequentata","scuola","sc")}${fi("Indirizzo","indirizzo","ad")}
- <label>Classe<select onchange="u('classe',this.value);form()">${[1,2,3,4,5].map(c=>o(c,s.classe)).join("")}</select></label></div></section>
+ <section><h2>Studente</h2><div class="g">${fi("Nome","nome")}${fi("Cognome","cognome")}${fi("Scuola frequentata","scuola","sc")}${fi("Indirizzo frequentato","indirizzo","adm")}
+ <label>Classe<select onchange="u('classe',this.value);form()">${[1,2,3,4,5].map(c=>o(c,s.classe)).join("")}</select></label><p class="hint" id="mi" style="align-self:end;margin:0">${lnk(s.scuola,s.indirizzo)}</p></div></section>
  <section><h2>Andamento scolastico</h2><div class="g">${fi("Bocciature","bocc")}${fi("Debiti a settembre","debiti")}${fi("Materie insufficienti ora","insuff","","wide")}</div></section>
  ${y?`<section><h2>Prima e seconda</h2><p class="hint">Il cambio di indirizzo è possibile entro il 31 gennaio.</p><div class="g">${fi("Scuola media frequentata","media")}${fi("Voto di uscita","voto")}${fi("Consiglio orientativo","cons","","wide")}
  <label class="wide">Consiglio di riorientamento della scuola<textarea rows="2" oninput="u('ricons',this.value)">${esc(s.ricons)}</textarea></label></div>
  ${s.pdf?`<p class="ck"><b>${esc(s.pdf.name)}</b><button onclick="rmpdf()">Rimuovi PDF</button></p><iframe id="pv"></iframe>`:`<label>Allega PDF<input type="file" accept="application/pdf" onchange="up(this)"></label>`}</section>`:`<p class="hint">Dalla terza in poi si può cambiare solo istituto, restando nello stesso indirizzo.</p>`}
  <section><h2>Da fare</h2>${CH[s.tipo].map((t,i)=>`<label class="ck"><input type="checkbox" ${chk(s)[i]?"checked":""} onchange="ck(${i},this.checked)">${t}</label>`).join("")}</section>
- ${s.tipo==="Uscita"?`<section><h2>Scuole e indirizzi in cui vuole andare</h2>${s.dest.map((d,i)=>`<div class="dest"><input list="sc" placeholder="Scuola" value="${esc(d.scuola)}" oninput="ud(${i},'scuola',this.value)"><input list="ad" placeholder="Indirizzo" value="${esc(d.ind)}" oninput="ud(${i},'ind',this.value)">
+ ${s.tipo==="Uscita"?`<section><h2>Scuole e indirizzi in cui vuole andare</h2>${s.dest.map((d,i)=>`<div class="dest"><input list="sc" placeholder="Scuola" value="${esc(d.scuola)}" oninput="ud(${i},'scuola',this.value)"><input list="ad${i}" placeholder="Indirizzo" value="${esc(d.ind)}" oninput="ud(${i},'ind',this.value)"><datalist id="ad${i}">${indOpts(d.scuola)}</datalist>
  <select onchange="ud(${i},'esito',this.value)">${["Da contattare","In attesa","Ha risposto","Non risponde"].map(t=>o(t,d.esito)).join("")}</select>
- <p class="hint wide3" id="dc${i}">${cinfo(d.scuola)}</p>
- <input class="wide2" placeholder="Cosa mi hanno risposto" value="${esc(d.nota)}" oninput="ud(${i},'nota',this.value)"><label class="ck"><input type="checkbox" ${d.sentita?"checked":""} onchange="ud(${i},'sentita',this.checked)">Sentita</label><button onclick="dd(${i})">Togli</button>
- ${d.scuola?`<a class="hint wide3" href="#" onclick="gotoC(${i});return false">Gestisci i contatti di questa scuola</a>`:""}</div>`).join("")}
+ <p class="hint wide3" id="dc${i}">${[lnk(d.scuola,d.ind),cinfo(d.scuola)].filter(Boolean).join(" · ")}</p>
+ <input class="wide2" placeholder="Cosa mi hanno risposto" value="${esc(d.nota)}" oninput="ud(${i},'nota',this.value)"><label class="ck"><input type="checkbox" ${d.sentita?"checked":""} onchange="ud(${i},'sentita',this.checked)">Sentita</label><button onclick="dd(${i})">Togli</button></div>`).join("")}
  <p><button onclick="adddest()">+ Aggiungi scuola</button></p></section>`:""}
- <section><h2>Note</h2><textarea rows="4" oninput="u('note',this.value)">${esc(s.note)}</textarea></section>`;
+ <section><h2>Note</h2><textarea rows="4" oninput="u('note',this.value)">${esc(s.note)}</textarea></section></div>`;
+ $("#adm").innerHTML=indOpts(s.scuola);
  if(s.pdf&&y)fetch(s.pdf.data).then(r=>r.blob()).then(b=>{$("#pv").src=URL.createObjectURL(b)});
 }
-// --- contatti per scuola
-function gotoC(i){csel=cur().dest[i].scuola;db.contacts[csel]=db.contacts[csel]||[];save();go("Contatti")}
-function cform(){const m=$("#main");if(!csel){m.innerHTML='<p class="empty">Scegli una scuola a sinistra per vedere o aggiungere i suoi contatti. Le scuole si gestiscono da Impostazioni.</p>';return}
- const c=db.contacts[csel]||[];
- m.innerHTML=`<section><h2>${esc(csel)}</h2><p class="hint">Persone di riferimento da contattare per i passaggi.</p>
- ${c.map((x,i)=>`<div class="ct"><input placeholder="Nome e cognome" value="${esc(x.n)}" oninput="uc(${i},'n',this.value)"><input placeholder="Ruolo" value="${esc(x.r)}" oninput="uc(${i},'r',this.value)"><input placeholder="Telefono" value="${esc(x.t)}" oninput="uc(${i},'t',this.value)"><input placeholder="Email" value="${esc(x.e)}" oninput="uc(${i},'e',this.value)"><button onclick="rc(${i})">Togli</button></div>`).join("")}
+// ---- scuole: indirizzi con link al curricolo e contatti
+function goS(id){ssel=id;view="schools";sel=null;render()}
+function slist(){const q=Q.toLowerCase(),l=db.sc.filter(x=>(x.nome+" "+x.comune).toLowerCase().includes(q)).sort((a,b)=>a.nome.localeCompare(b.nome));
+ $("#sl").innerHTML=`<p><button class="p" onclick="newS()">+ Nuova scuola</button></p>`+l.map(x=>`<div class="it ${x.id===ssel?"on":""}" onclick="ssel='${x.id}';schools()"><b>${esc(x.nome)||"(senza nome)"}</b><small>${esc(x.comune)}${x.ind.length?" · "+x.ind.length+" indirizzi":""}${x.ct.length?" · "+x.ct.length+" contatti":""}</small></div>`).join("")}
+function schools(){
+ const m=$("#main");m.innerHTML=`<div class="two"><div class="sl" id="sl"></div><div id="sd"></div></div>`;slist();
+ const s=csc(),d=$("#sd");if(!s){d.innerHTML='<p class="empty">Scegli una scuola a sinistra per vedere indirizzi, curricoli e contatti.</p>';return}
+ const f=(l,k,c)=>`<label class="${c||""}">${l}<input value="${esc(s[k])}" oninput="us('${k}',this.value)"></label>`;
+ d.innerHTML=`<section><div class="bar"><h2 style="margin:0">Scuola</h2><button class="del" onclick="delS()">Elimina scuola</button></div><div class="g">${f("Nome","nome","wide")}${f("Comune","comune")}${f("Indirizzo","via")}${f("Telefono","tel")}${f("Email","email")}${f("Sito web","sito","wide")}</div>${s.sito?`<p class="hint"><a href="${esc(s.sito)}" target="_blank" rel="noopener">Apri il sito della scuola</a></p>`:""}</section>
+ <section><h2>Indirizzi</h2><p class="hint">Incolla il link della pagina o del PDF che descrive il curricolo. Quelli già inseriti vengono dal sito della Provincia: dove un PDF vale per più indirizzi, il link è lo stesso.</p>
+ ${s.ind.map((x,i)=>`<div class="ind"><input placeholder="Indirizzo" value="${esc(x.n)}" oninput="ui(${i},'n',this.value)"><input placeholder="Link al curricolo" value="${esc(x.u)}" oninput="ui(${i},'u',this.value)">${x.u?`<a href="${esc(x.u)}" target="_blank" rel="noopener">Apri</a>`:"<span></span>"}<button onclick="ri(${i})">Togli</button></div>`).join("")}
+ <p><button onclick="ai()">+ Aggiungi indirizzo</button></p></section>
+ <section><h2>Contatti di riferimento</h2>${s.ct.map((x,i)=>`<div class="ct"><input placeholder="Nome e cognome" value="${esc(x.n)}" oninput="uc(${i},'n',this.value)"><input placeholder="Ruolo" value="${esc(x.r)}" oninput="uc(${i},'r',this.value)"><input placeholder="Telefono" value="${esc(x.t)}" oninput="uc(${i},'t',this.value)"><input placeholder="Email" value="${esc(x.e)}" oninput="uc(${i},'e',this.value)"><button onclick="rc(${i})">Togli</button></div>`).join("")}
  <p><button onclick="ac()">+ Aggiungi contatto</button></p></section>`}
-function uc(i,k,v){db.contacts[csel][i][k]=v;save()}
-function ac(){(db.contacts[csel]=db.contacts[csel]||[]).push({n:"",r:"",t:"",e:""});save();list();cform()}
-function rc(i){db.contacts[csel].splice(i,1);save();list();cform()}
-function saveLists(){db.schools=$("#tsc").value.split("\n").map(x=>x.trim()).filter(Boolean);db.addr=$("#tad").value.split("\n").map(x=>x.trim()).filter(Boolean);save();list();$("#dl").close()}
-load().then(()=>{list();render();dirName();navigator.storage?.persist?.()});
+function newS(){const s={id:uid(),nome:"Nuova scuola",comune:"",via:"",tel:"",email:"",sito:"",ind:[],ct:[]};db.sc.push(s);ssel=s.id;save();schools()}
+function delS(){const s=csc();if(confirm("Eliminare "+s.nome+" con indirizzi e contatti?")){db.sc=db.sc.filter(x=>x!==s);ssel=null;save();schools()}}
+function us(k,v){csc()[k]=v;save();slist()}
+function ui(i,k,v){csc().ind[i][k]=v;save()}
+function ai(){csc().ind.push({n:"",u:""});save();schools()}
+function ri(i){csc().ind.splice(i,1);save();schools()}
+function uc(i,k,v){csc().ct[i][k]=v;save()}
+function ac(){csc().ct.push({n:"",r:"",t:"",e:""});save();schools()}
+function rc(i){csc().ct.splice(i,1);save();schools()}
+load().then(()=>{dirName();render();navigator.storage?.persist?.()});
 </script></body></html>
