@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Riorientamenti</title>
+<link rel="icon" href="icon-180.png"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest">
 <style>
 :root{--bg:#eef1f4;--s:#fff;--ink:#1d2733;--mu:#667585;--ln:#d5dbe1;--ac:#0f6b6b;--in:#1f6f5c;--out:#b4690e;--wa:#b3261e;color-scheme:light dark}
 @media(prefers-color-scheme:dark){:root{--bg:#161b21;--s:#1f262e;--ink:#e6ebf0;--mu:#93a0ad;--ln:#323c46;--ac:#4fb3b3;--in:#5cc4a8;--out:#e8a04a;--wa:#ff8a80}}
@@ -23,7 +24,8 @@ button.p{background:var(--ac);color:#fff;border-color:var(--ac)}
 .it.E{border-left-color:var(--in)}.it.U{border-left-color:var(--out)}
 .it b{display:block}.it small{color:var(--mu)}
 .st{color:var(--wa);font-weight:600}
-aside footer{padding:10px 14px;border-top:1px solid var(--ln);display:flex;gap:8px}
+aside footer{padding:10px 14px;border-top:1px solid var(--ln);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+aside footer small{color:var(--mu);width:100%}
 main{overflow:auto;padding:20px 28px 60px;max-width:880px}
 section{background:var(--s);border:1px solid var(--ln);border-radius:8px;padding:16px;margin-bottom:14px}
 .g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -35,60 +37,87 @@ label input,label select,label textarea{margin-top:3px;color:var(--ink)}
 .ck{display:flex;gap:8px;align-items:center;color:var(--ink);font-size:15px;padding:4px 0}
 .ck input{width:auto;margin:0}
 .dest{display:grid;grid-template-columns:1.3fr 1.3fr 120px;gap:6px;padding:10px 0;border-top:1px solid var(--ln)}
-.dest .wide2{grid-column:1/3}
+.dest .wide2{grid-column:1/3}.dest .wide3{grid-column:1/-1;margin:0}
+.ct{display:grid;grid-template-columns:1.2fr 1fr 1fr 1.4fr auto;gap:6px;padding:8px 0;border-top:1px solid var(--ln)}
 .hint{color:var(--mu);font-size:13px;margin:0 0 10px}
+.hint a{color:var(--ac)}
 iframe{width:100%;height:520px;border:1px solid var(--ln);border-radius:6px;margin-top:8px;background:#fff}
 .empty{color:var(--mu);margin-top:40px}
 .del{margin-left:auto;color:var(--wa)}
 dialog{background:var(--s);color:var(--ink);border:1px solid var(--ln);border-radius:8px;width:min(640px,92vw)}
 dialog textarea{height:180px}
-@media(max-width:760px){body{grid-template-columns:1fr;height:auto}aside{max-height:45vh}.g,.dest{grid-template-columns:1fr}.dest .wide2{grid-column:auto}}
+@media(max-width:760px){body{grid-template-columns:1fr;height:auto}aside{max-height:45vh}.g,.dest,.ct{grid-template-columns:1fr}.dest .wide2{grid-column:auto}}
 </style></head><body>
 <aside>
  <header><h1>Riorientamenti</h1>
-  <input id="q" placeholder="Cerca nome o scuola" oninput="Q=this.value;list()">
+  <input id="q" placeholder="Cerca" oninput="Q=this.value;list()">
   <div class="tabs" id="tabs"></div>
-  <button class="p" style="width:100%" onclick="add()">+ Nuovo studente</button></header>
+  <button class="p" id="addb" style="width:100%" onclick="add()">+ Nuovo studente</button></header>
  <div id="list"></div>
- <footer><button onclick="$('#dl').showModal()">Elenchi e backup</button></footer>
+ <footer><button class="p" onclick="backup()">Salva backup</button><button onclick="$('#dl').showModal()">Impostazioni</button><small id="bk"></small></footer>
 </aside>
 <main id="main"></main>
 <datalist id="sc"></datalist><datalist id="ad"></datalist>
-<dialog id="dl"><h2>Elenchi e backup</h2>
+<dialog id="dl"><h2>Backup</h2>
+ <p class="hint">Cartella di destinazione: <b id="dn">nessuna</b>. "Salva backup" scrive qui un file con la data del giorno, PDF compresi. La scelta della cartella funziona in Chrome ed Edge; in Safari il file viene scaricato.</p>
+ <button onclick="pickDir()">Scegli cartella</button>
+ <label style="display:inline-block;margin-left:8px">Ripristina da file <input type="file" accept=".json" onchange="imp(this)"></label>
+ <h2 style="margin-top:18px">Elenchi</h2>
  <p class="hint">Un elemento per riga. Puoi sempre scrivere anche una scuola che non è in elenco: gli elenchi iniziali vanno verificati.</p>
  <label>Scuole<textarea id="tsc"></textarea></label>
  <label>Indirizzi<textarea id="tad"></textarea></label>
- <p><button class="p" onclick="saveLists()">Salva elenchi</button></p>
- <h2>Backup</h2>
- <p class="hint">Il backup contiene tutto, compresi i PDF. Salvalo ogni tanto in un posto sicuro.</p>
- <button onclick="exp()">Scarica backup</button>
- <label style="display:inline-block;margin-left:8px">Ripristina da file <input type="file" accept=".json" onchange="imp(this)"></label>
- <p><button onclick="$('#dl').close()">Chiudi</button></p></dialog>
+ <p><button class="p" onclick="saveLists()">Salva elenchi</button> <button onclick="$('#dl').close()">Chiudi</button></p></dialog>
 <script>
 const $=s=>document.querySelector(s),esc=x=>String(x??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const CH={Entrata:["Colloquio con la famiglia","Riportare al dirigente","Risentire la famiglia","Aggiornare il drive della segreteria (se disponibile)"],Uscita:["Colloquio con la famiglia (se richiesto)"]};
 const STALE=10; // giorni senza aggiornamenti prima dell'avviso
-let db={students:[],schools:"Liceo Ariosto-Spallanzani (Reggio Emilia)|Liceo Matilde di Canossa (Reggio Emilia)|Liceo Aldo Moro (Reggio Emilia)|IIS Nobili (Reggio Emilia)|IIS Pascal (Reggio Emilia)|IIS Galvani-Iodi (Reggio Emilia)|IIS Motti (Reggio Emilia)|IIS Chierici (Reggio Emilia)|IIS Filippo Re (Reggio Emilia)|IIS Silvio d'Arzo (Montecchio Emilia)|IIS Cattaneo-Dall'Aglio (Castelnovo ne' Monti)|Liceo Corso (Correggio)|IIS Einaudi (Correggio)|IIS Gobetti (Scandiano)|IIS Carrara (Guastalla)".split("|"),
+let db={students:[],contacts:{},schools:"Liceo Ariosto-Spallanzani (Reggio Emilia)|Liceo Matilde di Canossa (Reggio Emilia)|Liceo Aldo Moro (Reggio Emilia)|IIS Nobili (Reggio Emilia)|IIS Pascal (Reggio Emilia)|IIS Galvani-Iodi (Reggio Emilia)|IIS Motti (Reggio Emilia)|IIS Chierici (Reggio Emilia)|IIS Filippo Re (Reggio Emilia)|IIS Silvio d'Arzo (Montecchio Emilia)|IIS Cattaneo-Dall'Aglio (Castelnovo ne' Monti)|Liceo Corso (Correggio)|IIS Einaudi (Correggio)|IIS Gobetti (Scandiano)|IIS Carrara (Guastalla)".split("|"),
 addr:"Liceo classico|Liceo scientifico|Liceo scientifico scienze applicate|Liceo linguistico|Liceo scienze umane|Liceo scienze umane economico-sociale|Liceo artistico|Liceo musicale e coreutico|Tecnico AFM (amministrazione, finanza e marketing)|Tecnico RIM (relazioni internazionali)|Tecnico SIA (sistemi informativi aziendali)|Tecnico turismo|Tecnico meccanica e meccatronica|Tecnico elettronica ed elettrotecnica|Tecnico informatica e telecomunicazioni|Tecnico chimica e biotecnologie|Tecnico costruzioni, ambiente e territorio|Tecnico grafica e comunicazione|Tecnico agraria e agroalimentare|Professionale servizi commerciali|Professionale manutenzione e assistenza tecnica|Professionale sanità e assistenza sociale|Professionale enogastronomia e ospitalità|Professionale agricoltura e sviluppo rurale|Professionale made in Italy".split("|")};
-let sel=null,tab="Tutti",Q="";
+let sel=null,csel=null,tab="Entrata",Q="",CL=[];
 const cur=()=>db.students.find(s=>s.id===sel);
+const chk=s=>(s.check[s.tipo]=s.check[s.tipo]||[]);
 // --- archiviazione locale (IndexedDB, solo nel browser di questo computer)
 const idb=()=>new Promise((r,j)=>{const q=indexedDB.open("riorient",1);q.onupgradeneeded=()=>q.result.createObjectStore("k");q.onsuccess=()=>r(q.result);q.onerror=j});
-async function load(){try{const d=await idb();const v=await new Promise(r=>{const g=d.transaction("k").objectStore("k").get("db");g.onsuccess=()=>r(g.result);g.onerror=()=>r()});if(v)db=v}catch(e){alert("Archivio locale non disponibile: i dati non verranno salvati.")}}
-let tm;function save(){clearTimeout(tm);tm=setTimeout(async()=>{try{const d=await idb();d.transaction("k","readwrite").objectStore("k").put(db,"db")}catch(e){alert("Salvataggio non riuscito. Scarica un backup.")}},300)}
-// --- elenco
-function days(s){return Math.floor((Date.now()-s.upd)/864e5)}
+const kget=async k=>{const d=await idb();return new Promise(r=>{const g=d.transaction("k").objectStore("k").get(k);g.onsuccess=()=>r(g.result);g.onerror=()=>r()})};
+const kput=async(k,v)=>{const d=await idb();return new Promise((r,j)=>{const t=d.transaction("k","readwrite");t.objectStore("k").put(v,k);t.oncomplete=r;t.onerror=j})};
+async function load(){try{const v=await kget("db");if(v)db=v}catch(e){alert("Archivio locale non disponibile: i dati non verranno salvati.")}
+ db.contacts=db.contacts||{};db.students.forEach(s=>{if(Array.isArray(s.check))s.check={[s.tipo]:s.check};s.check=s.check||{}})}
+let tm;function save(){clearTimeout(tm);tm=setTimeout(()=>kput("db",db).catch(()=>alert("Salvataggio non riuscito. Scarica un backup.")),300)}
+// --- backup in cartella scelta una volta sola
+async function dirName(){try{const h=await kget("dir");$("#dn").textContent=h?h.name:"nessuna"}catch(e){}
+ $("#bk").textContent=db.lastBackup?"Ultimo backup: "+new Date(db.lastBackup).toLocaleString("it-IT",{dateStyle:"short",timeStyle:"short"}):"Nessun backup ancora"}
+async function pickDir(){if(!window.showDirectoryPicker){alert("Questo browser non permette di scegliere una cartella: usa Chrome o Edge.");return}
+ try{const h=await showDirectoryPicker({mode:"readwrite"});await kput("dir",h);dirName();return h}catch(e){}}
+async function backup(){
+ if(!window.showDirectoryPicker){exp();return}
+ let h=await kget("dir");if(!h)h=await pickDir();if(!h)return;
+ try{const o={mode:"readwrite"};if(await h.queryPermission(o)!=="granted"&&await h.requestPermission(o)!=="granted")return;
+  const f=await h.getFileHandle("riorientamenti-"+new Date().toISOString().slice(0,10)+".json",{create:true}),w=await f.createWritable();
+  await w.write(JSON.stringify(db));await w.close();db.lastBackup=Date.now();save();dirName()}
+ catch(e){alert("Backup non riuscito: "+e.message)}}
+function exp(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:"application/json"}));a.download="riorientamenti-"+new Date().toISOString().slice(0,10)+".json";a.click();db.lastBackup=Date.now();save();dirName()}
+function imp(i){const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.students)throw 0;if(confirm("Il ripristino sostituisce tutti i dati attuali. Continuare?")){db=d;db.contacts=db.contacts||{};db.students.forEach(s=>{if(Array.isArray(s.check))s.check={[s.tipo]:s.check};s.check=s.check||{}});save();sel=null;csel=null;fill();list();render();$("#dl").close()}}catch(e){alert("File non valido.")}};r.readAsText(f)}
+// --- elenco a sinistra
+const days=s=>Math.floor((Date.now()-s.upd)/864e5);
+function go(t){tab=t;if(t!=="Contatti"&&cur()&&cur().tipo!==t)sel=null;list();render()}
+const render=()=>tab==="Contatti"?cform():form();
 function list(){
- $("#tabs").innerHTML=["Tutti","Entrata","Uscita"].map(t=>`<button class="${t===tab?"on":""}" onclick="tab='${t}';list()">${t}</button>`).join("");
- const q=Q.toLowerCase(),a=db.students.filter(s=>(tab==="Tutti"||s.tipo===tab)&&(s.nome+" "+s.cognome+" "+s.scuola).toLowerCase().includes(q)).sort((x,y)=>(x.cognome||"").localeCompare(y.cognome||""));
- $("#list").innerHTML=a.map(s=>{const n=CH[s.tipo],d=n.filter((_,i)=>s.check[i]).length,g=days(s);
-  return `<div class="it ${s.tipo[0]} ${s.id===sel?"on":""}" onclick="sel='${s.id}';list();form()"><b>${esc(s.cognome)} ${esc(s.nome)||"(senza nome)"}</b><small>${s.tipo} · ${s.classe}ª · ${esc(s.scuola)||"scuola?"}<br>${s.chiusa?"Chiusa":d+"/"+n.length+" passi"}${!s.chiusa&&g>=STALE?` · <span class="st">fermo da ${g} giorni</span>`:""}</small></div>`}).join("")||'<p class="empty" style="padding:0 14px">Nessuno studente.</p>';
- $("#sc").innerHTML=db.schools.map(x=>`<option value="${esc(x)}">`).join("");$("#ad").innerHTML=db.addr.map(x=>`<option value="${esc(x)}">`).join("");
-}
-function add(){const s={id:"s"+Date.now(),tipo:tab==="Uscita"?"Uscita":"Entrata",nome:"",cognome:"",scuola:"",indirizzo:"",classe:"1",check:[],dest:[],upd:Date.now()};db.students.push(s);sel=s.id;save();list();form();}
+ $("#tabs").innerHTML=["Entrata","Uscita","Contatti"].map(t=>`<button class="${t===tab?"on":""}" onclick="go('${t}')">${t}</button>`).join("");
+ $("#addb").style.display=tab==="Contatti"?"none":"";
+ const q=Q.toLowerCase();
+ if(tab==="Contatti"){CL=[...new Set([...db.schools,...Object.keys(db.contacts)])].filter(x=>x.toLowerCase().includes(q)).sort((a,b)=>a.localeCompare(b));
+  $("#list").innerHTML=CL.map((n,i)=>{const c=(db.contacts[n]||[]).length;return `<div class="it ${n===csel?"on":""}" onclick="csel=CL[${i}];list();cform()"><b>${esc(n)}</b><small>${c?c+(c>1?" contatti":" contatto"):"nessun contatto"}</small></div>`}).join("")}
+ else{const a=db.students.filter(s=>s.tipo===tab&&(s.nome+" "+s.cognome+" "+s.scuola).toLowerCase().includes(q)).sort((x,y)=>(x.cognome||"").localeCompare(y.cognome||""));
+  $("#list").innerHTML=a.map(s=>{const n=CH[s.tipo],d=n.filter((_,i)=>chk(s)[i]).length,g=days(s);
+   return `<div class="it ${s.tipo[0]} ${s.id===sel?"on":""}" onclick="sel='${s.id}';list();form()"><b>${esc(s.cognome)} ${esc(s.nome)||"(senza nome)"}</b><small>${s.classe}ª · ${esc(s.scuola)||"scuola?"}<br>${s.chiusa?"Chiusa":d+"/"+n.length+" passi"}${!s.chiusa&&g>=STALE?` · <span class="st">fermo da ${g} giorni</span>`:""}</small></div>`}).join("")||'<p class="empty" style="padding:0 14px">Nessuno studente.</p>'}
+ fill()}
+function fill(){$("#sc").innerHTML=db.schools.map(x=>`<option value="${esc(x)}">`).join("");$("#ad").innerHTML=db.addr.map(x=>`<option value="${esc(x)}">`).join("");$("#tsc").value=db.schools.join("\n");$("#tad").value=db.addr.join("\n")}
+// --- studenti
+function add(){const s={id:"s"+Date.now(),tipo:tab,nome:"",cognome:"",scuola:"",indirizzo:"",classe:"1",check:{},dest:[],upd:Date.now()};db.students.push(s);sel=s.id;save();list();form()}
 function u(k,v){const s=cur();s[k]=v;s.upd=Date.now();save();list()}
-function ck(i,v){const s=cur();s.check[i]=v;s.upd=Date.now();save();list()}
-function ud(i,k,v){const s=cur();s.dest[i][k]=v;s.upd=Date.now();save();list()}
+function setTipo(v){const s=cur();s.tipo=v;s.upd=Date.now();tab=v;save();list();form()}
+function ck(i,v){const s=cur();chk(s)[i]=v;s.upd=Date.now();save();list()}
+function ud(i,k,v){const s=cur();s.dest[i][k]=v;s.upd=Date.now();save();list();if(k==="scuola")$("#dc"+i).innerHTML=cinfo(v)}
 function adddest(){const s=cur();s.dest.push({scuola:"",ind:"",sentita:false,esito:"Da contattare",nota:""});s.upd=Date.now();save();form()}
 function dd(i){const s=cur();s.dest.splice(i,1);save();form()}
 function del(){const s=cur();if(confirm("Eliminare definitivamente "+s.cognome+" "+s.nome+"?")){db.students=db.students.filter(x=>x!==s);sel=null;save();list();form()}}
@@ -96,10 +125,12 @@ function up(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.on
 function rmpdf(){const s=cur();delete s.pdf;save();form()}
 const o=(v,c)=>`<option ${v==c?"selected":""}>${v}</option>`;
 function fi(l,k,dl,cls){const s=cur();return `<label class="${cls||""}">${l}<input value="${esc(s[k])}" ${dl?`list="${dl}"`:""} oninput="u('${k}',this.value)"></label>`}
+function cinfo(n){const c=(db.contacts[n]||[]);if(!n)return"";
+ return c.length?"Contatti: "+c.map(x=>[esc(x.n),esc(x.r),x.t?`<a href="tel:${esc(x.t)}">${esc(x.t)}</a>`:"",x.e?`<a href="mailto:${esc(x.e)}">${esc(x.e)}</a>`:""].filter(Boolean).join(", ")).join(" · "):"Nessun contatto salvato."}
 function form(){
  const s=cur(),m=$("#main");if(!s){m.innerHTML='<p class="empty">Seleziona uno studente o aggiungine uno nuovo.</p>';return}
  const y=+s.classe<=2;
- m.innerHTML=`<div class="bar"><select onchange="u('tipo',this.value);form()">${["Entrata","Uscita"].map(t=>o(t,s.tipo)).join("")}</select>
+ m.innerHTML=`<div class="bar"><select onchange="setTipo(this.value)">${["Entrata","Uscita"].map(t=>o(t,s.tipo)).join("")}</select>
  <label class="ck"><input type="checkbox" ${s.chiusa?"checked":""} onchange="u('chiusa',this.checked)">Pratica chiusa</label><button class="del" onclick="del()">Elimina</button></div>
  <section><h2>Studente</h2><div class="g">${fi("Nome","nome")}${fi("Cognome","cognome")}${fi("Scuola frequentata","scuola","sc")}${fi("Indirizzo","indirizzo","ad")}
  <label>Classe<select onchange="u('classe',this.value);form()">${[1,2,3,4,5].map(c=>o(c,s.classe)).join("")}</select></label></div></section>
@@ -107,16 +138,26 @@ function form(){
  ${y?`<section><h2>Prima e seconda</h2><p class="hint">Il cambio di indirizzo è possibile entro il 31 gennaio.</p><div class="g">${fi("Scuola media frequentata","media")}${fi("Voto di uscita","voto")}${fi("Consiglio orientativo","cons","","wide")}
  <label class="wide">Consiglio di riorientamento della scuola<textarea rows="2" oninput="u('ricons',this.value)">${esc(s.ricons)}</textarea></label></div>
  ${s.pdf?`<p class="ck"><b>${esc(s.pdf.name)}</b><button onclick="rmpdf()">Rimuovi PDF</button></p><iframe id="pv"></iframe>`:`<label>Allega PDF<input type="file" accept="application/pdf" onchange="up(this)"></label>`}</section>`:`<p class="hint">Dalla terza in poi si può cambiare solo istituto, restando nello stesso indirizzo.</p>`}
- <section><h2>Da fare</h2>${CH[s.tipo].map((t,i)=>`<label class="ck"><input type="checkbox" ${s.check[i]?"checked":""} onchange="ck(${i},this.checked)">${t}</label>`).join("")}</section>
+ <section><h2>Da fare</h2>${CH[s.tipo].map((t,i)=>`<label class="ck"><input type="checkbox" ${chk(s)[i]?"checked":""} onchange="ck(${i},this.checked)">${t}</label>`).join("")}</section>
  ${s.tipo==="Uscita"?`<section><h2>Scuole e indirizzi in cui vuole andare</h2>${s.dest.map((d,i)=>`<div class="dest"><input list="sc" placeholder="Scuola" value="${esc(d.scuola)}" oninput="ud(${i},'scuola',this.value)"><input list="ad" placeholder="Indirizzo" value="${esc(d.ind)}" oninput="ud(${i},'ind',this.value)">
  <select onchange="ud(${i},'esito',this.value)">${["Da contattare","In attesa","Ha risposto","Non risponde"].map(t=>o(t,d.esito)).join("")}</select>
- <input class="wide2" placeholder="Cosa mi hanno risposto" value="${esc(d.nota)}" oninput="ud(${i},'nota',this.value)"><label class="ck"><input type="checkbox" ${d.sentita?"checked":""} onchange="ud(${i},'sentita',this.checked)">Sentita</label><button onclick="dd(${i})">Togli</button></div>`).join("")}
+ <p class="hint wide3" id="dc${i}">${cinfo(d.scuola)}</p>
+ <input class="wide2" placeholder="Cosa mi hanno risposto" value="${esc(d.nota)}" oninput="ud(${i},'nota',this.value)"><label class="ck"><input type="checkbox" ${d.sentita?"checked":""} onchange="ud(${i},'sentita',this.checked)">Sentita</label><button onclick="dd(${i})">Togli</button>
+ ${d.scuola?`<a class="hint wide3" href="#" onclick="gotoC(${i});return false">Gestisci i contatti di questa scuola</a>`:""}</div>`).join("")}
  <p><button onclick="adddest()">+ Aggiungi scuola</button></p></section>`:""}
  <section><h2>Note</h2><textarea rows="4" oninput="u('note',this.value)">${esc(s.note)}</textarea></section>`;
  if(s.pdf&&y)fetch(s.pdf.data).then(r=>r.blob()).then(b=>{$("#pv").src=URL.createObjectURL(b)});
 }
+// --- contatti per scuola
+function gotoC(i){csel=cur().dest[i].scuola;db.contacts[csel]=db.contacts[csel]||[];save();go("Contatti")}
+function cform(){const m=$("#main");if(!csel){m.innerHTML='<p class="empty">Scegli una scuola a sinistra per vedere o aggiungere i suoi contatti. Le scuole si gestiscono da Impostazioni.</p>';return}
+ const c=db.contacts[csel]||[];
+ m.innerHTML=`<section><h2>${esc(csel)}</h2><p class="hint">Persone di riferimento da contattare per i passaggi.</p>
+ ${c.map((x,i)=>`<div class="ct"><input placeholder="Nome e cognome" value="${esc(x.n)}" oninput="uc(${i},'n',this.value)"><input placeholder="Ruolo" value="${esc(x.r)}" oninput="uc(${i},'r',this.value)"><input placeholder="Telefono" value="${esc(x.t)}" oninput="uc(${i},'t',this.value)"><input placeholder="Email" value="${esc(x.e)}" oninput="uc(${i},'e',this.value)"><button onclick="rc(${i})">Togli</button></div>`).join("")}
+ <p><button onclick="ac()">+ Aggiungi contatto</button></p></section>`}
+function uc(i,k,v){db.contacts[csel][i][k]=v;save()}
+function ac(){(db.contacts[csel]=db.contacts[csel]||[]).push({n:"",r:"",t:"",e:""});save();list();cform()}
+function rc(i){db.contacts[csel].splice(i,1);save();list();cform()}
 function saveLists(){db.schools=$("#tsc").value.split("\n").map(x=>x.trim()).filter(Boolean);db.addr=$("#tad").value.split("\n").map(x=>x.trim()).filter(Boolean);save();list();$("#dl").close()}
-function exp(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:"application/json"}));a.download="riorientamenti-"+new Date().toISOString().slice(0,10)+".json";a.click()}
-function imp(i){const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.students)throw 0;if(confirm("Il ripristino sostituisce tutti i dati attuali. Continuare?")){db=d;save();sel=null;list();form();$("#dl").close()}}catch(e){alert("File non valido.")}};r.readText?0:r.readAsText(f)}
-load().then(()=>{$("#tsc").value=db.schools.join("\n");$("#tad").value=db.addr.join("\n");list();form();navigator.storage?.persist?.()});
+load().then(()=>{list();render();dirName();navigator.storage?.persist?.()});
 </script></body></html>
