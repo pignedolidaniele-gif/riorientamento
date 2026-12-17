@@ -31,6 +31,7 @@ main{padding:22px 28px 120px;max-width:1280px;margin:0 auto}
 .cols h1{font-size:21px;letter-spacing:.04em;margin:2px 0 14px;display:flex;align-items:center;gap:10px;color:var(--c)}
 .cols h1 small{font-size:13px;background:var(--c);color:#fff;border-radius:999px;padding:0 10px;line-height:22px;letter-spacing:0}
 .row{display:flex;gap:12px;align-items:center;background:var(--s);border-left:6px solid var(--c);border-radius:12px;box-shadow:0 1px 4px var(--sh);padding:11px 14px;margin-bottom:10px;cursor:pointer;transition:box-shadow .15s}
+.row.done{opacity:.5}
 .row:hover{box-shadow:0 3px 10px var(--sh)}
 .row b{display:block}.row small{color:var(--mu)}
 .row .tx{flex:1;min-width:0}
@@ -58,7 +59,7 @@ label input,label select,label textarea{margin-top:4px;color:var(--ink);font-wei
 .dest{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;padding:10px 0;border-top:1px solid var(--ln)}
 .dest .wide3{grid-column:1/-1;margin:0}
 .ct{display:grid;grid-template-columns:1fr 1.2fr auto;gap:8px;padding:8px 0;border-top:1px solid var(--ln)}
-.ind{display:grid;grid-template-columns:2fr 2fr auto auto;gap:8px;padding:8px 0;border-top:1px solid var(--ln);align-items:center}
+.ind{display:grid;grid-template-columns:1fr auto;gap:8px;padding:8px 0;border-top:1px solid var(--ln);align-items:center}
 .hint{color:var(--mu);font-size:13px;margin:0 0 10px;font-weight:400}
 iframe{width:100%;height:520px;border:1px solid var(--ln);border-radius:9px;margin-top:10px;background:#fff}
 .del{margin-left:auto;color:#c0392b}
@@ -130,7 +131,7 @@ const findSc=n=>{n=String(n||"").trim().toLowerCase();return n?db.sc.find(x=>x.n
 const findInd=(sn,n)=>{const s=findSc(sn);n=String(n||"").trim().toLowerCase();return s&&n?s.ind.find(i=>i.n.toLowerCase()===n):null};
 const indOpts=sn=>{const s=findSc(sn),l=s?s.ind.map(i=>i.n):[...new Set(db.sc.flatMap(x=>x.ind.map(i=>i.n)))].sort();return l.map(x=>`<option value="${esc(x)}">`).join("")};
 // ---- archiviazione locale (IndexedDB, solo nel browser di questo computer)
-const idb=()=>new Promise((r,j)=>{const q=indexedDB.open("riorient",1);q.onupgradeneeded=()=>q.result.createObjectStore("k");q.onsuccess=()=>r(q.result);q.onerror=j});
+let DBH=null,IP=null;const idb=()=>IP||(IP=new Promise((r,j)=>{const q=indexedDB.open("riorient",1);q.onupgradeneeded=()=>q.result.createObjectStore("k");q.onsuccess=()=>{DBH=q.result;r(q.result)};q.onerror=j}));
 const kget=async k=>{const d=await idb();return new Promise(r=>{const g=d.transaction("k").objectStore("k").get(k);g.onsuccess=()=>r(g.result);g.onerror=()=>r()})};
 const kputv=async(k,v)=>{const d=await idb();return new Promise((r,j)=>{const t=d.transaction("k","readwrite");t.objectStore("k").put(v,k);t.oncomplete=r;t.onerror=j})};
 function migrate(){
@@ -153,7 +154,9 @@ function migrate(){
   delete db.schools;delete db.contacts;delete db.addr}
 }
 async function load(){try{const v=await kget("db");if(v)db=v}catch(e){alert("Archivio locale non disponibile: i dati non verranno salvati.")}migrate();save()}
-let tm;function save(){clearTimeout(tm);tm=setTimeout(()=>kputv("db",db).catch(()=>alert("Salvataggio non riuscito. Scarica un backup.")),300)}
+let tm;function save(){clearTimeout(tm);tm=setTimeout(flush,150)}
+function flush(){clearTimeout(tm);try{if(DBH){DBH.transaction("k","readwrite").objectStore("k").put(db,"db");return}}catch(e){}kputv("db",db).catch(()=>alert("Salvataggio non riuscito. Scarica un backup."))}
+addEventListener("pagehide",flush);document.addEventListener("visibilitychange",()=>{if(document.hidden)flush()});
 function restoreSeed(){let n=0;SEED().forEach(s=>{if(!findSc(s.nome)){db.sc.push(s);n++}});save();render();alert(n?n+" scuole aggiunte.":"Nessuna scuola mancante.")}
 // ---- backup in cartella scelta una volta sola
 async function dirName(){try{const h=await kget("dir");$("#dn").textContent=h?h.name:"nessuna"}catch(e){}
@@ -178,7 +181,7 @@ function render(){nav();$("#plus").style.display=view==="home"?"":"none";$("#q")
  if(view==="home")home();else if(view==="student")mostraScheda();else schools()}
 function onSearch(){view==="home"?home():view==="schools"?slist():0}
 // ---- home: tre colonne
-const prog=s=>{if(s.tipo!=="Entrata")return{t:0,d:0,ok:!!s.chiusa};const t=CH.Entrata.length,d=CH.Entrata.filter((_,i)=>chk(s)[i]).length;return{t,d,ok:!!s.chiusa||d===t}};
+const prog=s=>{if(s.tipo!=="Entrata")return{t:0,d:0,ok:!!s.chiusa};const t=CH.Entrata.length,d=CH.Entrata.filter((_,i)=>chk(s)[i]).length;return{t,d,ok:!!s.chiusa}};
 const days=s=>Math.floor((Date.now()-s.upd)/864e5);
 const MORO="Liceo A. Moro";
 const cl=s=>s.classe?s.classe+"ª"+esc(s.sez||""):"";
@@ -188,7 +191,7 @@ function home(){
  m.innerHTML=`<div class="cols">${TIPI.map(t=>{
   const a=db.students.filter(s=>s.tipo===t&&((s.nome||"")+" "+s.scuola+" "+dests(s)).toLowerCase().includes(q)).map(s=>({s,p:prog(s)})).sort((x,y)=>(x.p.ok-y.p.ok)||(x.s.nome||"").localeCompare(y.s.nome||""));
   return `<div class="col ${t[0]}"><h1>${t.toUpperCase()}<small>${a.length}</small></h1>${a.map(({s,p})=>{const g=days(s);
-   return `<div class="row" onclick="open_('${s.id}')"><div class="tx"><b>${esc(s.nome)||"(senza nome)"}</b><small>${[cl(s),s.tipo==="Entrata"?esc(s.scuola):""].filter(Boolean).join(" · ")}${s.tipo==="Uscita"&&s.dest.length?" → "+esc(dests(s)):""}${!p.ok&&g>=db.stale?` · <span class="st">fermo da ${g} giorni</span>`:""}</small></div>${p.ok?`<span class="ok" title="Completata"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 7.5l3.2 3L12 3.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`:p.t?`<span class="pr">${p.d}/${p.t}</span>`:""}</div>`}).join("")||'<p class="empty">Nessuno studente.</p>'}</div>`}).join("")}</div>`}
+   return `<div class="row${p.ok?" done":""}" onclick="open_('${s.id}')"><div class="tx"><b>${esc(s.nome)||"(senza nome)"}</b><small>${[cl(s),s.tipo==="Entrata"?esc(s.scuola):""].filter(Boolean).join(" · ")}${s.tipo==="Uscita"&&s.dest.length?" → "+esc(dests(s)):""}${!p.ok&&g>=db.stale?` · <span class="st">fermo da ${g} giorni</span>`:""}</small></div>${p.ok?"":p.t?`<span class="pr">${p.d}/${p.t}</span>`:""}</div>`}).join("")||'<p class="empty">Nessuno studente.</p>'}</div>`}).join("")}</div>`}
 function open_(id){sel=id;view="student";render()}
 function add(t){$("#nw").close();const s={id:uid(),tipo:t,nome:"",scuola:t==="Entrata"?"":MORO,indirizzo:"",classe:"",sez:"",check:{},dest:[],note:"",prog:"",m2:1,upd:Date.now()};db.students.push(s);save();open_(s.id)}
 // ---- scheda studente
@@ -203,7 +206,7 @@ function up(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.on
 function rmpdf(){const s=cur();delete s.pdf;save();mostraScheda()}
 const o=(v,c)=>`<option ${v==c?"selected":""}>${v}</option>`;
 function fi(l,k,dl,cls){const s=cur();return `<label class="${cls||""}">${l}<input value="${esc(s[k])}" ${dl?`list="${dl}"`:""} oninput="u('${k}',this.value);${k==="scuola"||k==="indirizzo"?"minfo()":""}"></label>`}
-const lnk=(sn,n)=>{const i=findInd(sn,n);return i&&i.u?`<a href="${esc(i.u)}" target="_blank" rel="noopener">Apri il curricolo</a>`:""};
+const lnk=()=>"";const lnk_old=(sn,n)=>{const i=findInd(sn,n);return i&&i.u?`<a href="${esc(i.u)}" target="_blank" rel="noopener">Apri il curricolo</a>`:""};
 function cinfo(sn){const s=findSc(sn);if(!sn||!s)return sn?"Scuola non in elenco: aggiungila da Scuole.":"";
  const c=s.ct.map(x=>[esc(x.n),x.e?`<a href="mailto:${esc(x.e)}">${esc(x.e)}</a>`:""].filter(Boolean).join(", ")).join(" · ");
  return (s.tel?`Segreteria <a href="tel:${esc(s.tel)}">${esc(s.tel)}</a>`:"")+(c?(s.tel?" · ":"")+c:"")+(s.tel||c?" · ":"")+`<a href="#" onclick="goS('${s.id}');return false">Contatti</a>`}
@@ -215,7 +218,7 @@ function mostraScheda(){
  m.innerHTML=`<div class="wrap ${t[0]}"><div class="bar"><button onclick="go('home')">← Pratiche</button><select onchange="setTipo(this.value)">${TIPI.map(x=>o(x,t)).join("")}</select>
  <label class="ck"><input type="checkbox" ${s.chiusa?"checked":""} onchange="u('chiusa',this.checked)">Pratica chiusa</label><button class="del" onclick="del()">Elimina</button></div>
  <section><div class="g">${fi("Nome e cognome","nome","","wide")}${t==="Entrata"?fi("Scuola","scuola","sc"):""}${fi("Indirizzo (facoltativo)","indirizzo","adm",t==="Entrata"?"":"wide")}
- <label>Classe<select onchange="u('classe',this.value);mostraScheda()"><option value="" ${s.classe?"":"selected"}>—</option>${[1,2,3,4,5].map(c=>o(c,s.classe)).join("")}</select></label>${fi("Sezione","sez")}<p class="hint wide" id="mi" style="margin:0">${lnk(s.scuola,s.indirizzo)}</p>
+ <label>Classe<select onchange="u('classe',this.value);mostraScheda()"><option value="" ${s.classe?"":"selected"}>—</option>${[1,2,3,4,5].map(c=>o(c,s.classe)).join("")}</select></label>${fi("Sezione","sez")}
  ${y?`${fi("Scuola media","media")}${fi("Voto di uscita","voto")}${fi("Consiglio orientativo","cons","","wide")}
  ${s.pdf?`<p class="ck wide"><b>${esc(s.pdf.name)}</b><button onclick="rmpdf()">Rimuovi PDF</button></p>`:`<label class="wide">Allega PDF del consiglio di riorientamento (facoltativo)<input type="file" accept="application/pdf" onchange="up(this)"></label>`}`:""}</div>${y&&s.pdf?`<iframe id="pv"></iframe>`:""}</section>
  <section><label>Note<textarea rows="7" placeholder="Bocciature, debiti, materie insufficienti, impressioni…" oninput="u('note',this.value)">${esc(s.note)}</textarea></label></section>
@@ -238,8 +241,8 @@ function schools(){
  d.innerHTML=`<section><div class="g"><label>Nome<input value="${esc(s.nome)}" oninput="us('nome',this.value)"></label><label>Telefono segreteria<input value="${esc(s.tel)}" oninput="us('tel',this.value)"></label></div></section>
  <section><h2>Contatti</h2>${s.ct.map((x,i)=>`<div class="ct"><input placeholder="Nome e cognome" value="${esc(x.n)}" oninput="uc(${i},'n',this.value)"><input placeholder="Email" value="${esc(x.e)}" oninput="uc(${i},'e',this.value)"><button onclick="rc(${i})">Togli</button></div>`).join("")}
  <p><button onclick="ac()">+ Aggiungi contatto</button></p></section>
- <section><h2>Indirizzi e curricoli</h2><p class="hint">Link alla pagina o al PDF che descrive il curricolo. I link già presenti vengono dal sito della Provincia: dove un PDF vale per più indirizzi, il link è lo stesso.</p>
- ${s.ind.map((x,i)=>`<div class="ind"><input placeholder="Indirizzo" value="${esc(x.n)}" oninput="ui(${i},'n',this.value)"><input placeholder="Link al curricolo" value="${esc(x.u)}" oninput="ui(${i},'u',this.value)">${x.u?`<a href="${esc(x.u)}" target="_blank" rel="noopener">Apri</a>`:"<span></span>"}<button onclick="ri(${i})">Togli</button></div>`).join("")}
+ <section><h2>Indirizzi</h2>
+ ${s.ind.map((x,i)=>`<div class="ind"><input placeholder="Indirizzo" value="${esc(x.n)}" oninput="ui(${i},'n',this.value)"><button onclick="ri(${i})">Togli</button></div>`).join("")}
  <p><button onclick="ai()">+ Aggiungi indirizzo</button></p></section>
  <p><button class="del" onclick="delS()">Elimina scuola</button></p>`}
 function newS(){const s={id:uid(),nome:"Nuova scuola",tel:"",ind:[],ct:[]};db.sc.push(s);ssel=s.id;save();schools()}
@@ -254,5 +257,6 @@ function rc(i){csc().ct.splice(i,1);save();schools()}
 // niente suggerimenti di compilazione automatica del browser (indirizzi, account Google, ecc.)
 function noac(){document.querySelectorAll("input:not([data-na]),textarea:not([data-na])").forEach(e=>{e.setAttribute("data-na","1");e.setAttribute("autocomplete","off");if(e.type!=="file"){e.name="f"+Math.random().toString(36).slice(2,9);e.setAttribute("data-lpignore","true")}})}
 new MutationObserver(noac).observe(document.body,{childList:true,subtree:true});noac();
+if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
 load().then(()=>{dirName();render();navigator.storage?.persist?.()});
 </script></body></html>
