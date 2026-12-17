@@ -59,7 +59,7 @@ label input,label select,label textarea{margin-top:4px;color:var(--ink);font-wei
 .dest{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;padding:10px 0;border-top:1px solid var(--ln)}
 .dest .wide3{grid-column:1/-1;margin:0}
 .ct{display:grid;grid-template-columns:1fr 1.2fr auto;gap:8px;padding:8px 0;border-top:1px solid var(--ln)}
-.ind{display:grid;grid-template-columns:1fr auto;gap:8px;padding:8px 0;border-top:1px solid var(--ln);align-items:center}
+.ind{display:grid;grid-template-columns:2fr 2fr auto auto;gap:8px;padding:8px 0;border-top:1px solid var(--ln);align-items:center}
 .hint{color:var(--mu);font-size:13px;margin:0 0 10px;font-weight:400}
 iframe{width:100%;height:520px;border:1px solid var(--ln);border-radius:9px;margin-top:10px;background:#fff}
 .del{margin-left:auto;color:#c0392b}
@@ -206,7 +206,7 @@ function up(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.on
 function rmpdf(){const s=cur();delete s.pdf;save();mostraScheda()}
 const o=(v,c)=>`<option ${v==c?"selected":""}>${v}</option>`;
 function fi(l,k,dl,cls){const s=cur();return `<label class="${cls||""}">${l}<input value="${esc(s[k])}" ${dl?`list="${dl}"`:""} oninput="u('${k}',this.value);${k==="scuola"||k==="indirizzo"?"minfo()":""}"></label>`}
-const lnk=()=>"";const lnk_old=(sn,n)=>{const i=findInd(sn,n);return i&&i.u?`<a href="${esc(i.u)}" target="_blank" rel="noopener">Apri il curricolo</a>`:""};
+const lnk=(sn,n)=>{const i=findInd(sn,n);return i&&i.u?`<a href="${esc(i.u)}" target="_blank" rel="noopener">Apri il curricolo</a>`:""};
 function cinfo(sn){const s=findSc(sn);if(!sn||!s)return sn?"Scuola non in elenco: aggiungila da Scuole.":"";
  const c=s.ct.map(x=>[esc(x.n),x.e?`<a href="mailto:${esc(x.e)}">${esc(x.e)}</a>`:""].filter(Boolean).join(", ")).join(" · ");
  return (s.tel?`Segreteria <a href="tel:${esc(s.tel)}">${esc(s.tel)}</a>`:"")+(c?(s.tel?" · ":"")+c:"")+(s.tel||c?" · ":"")+`<a href="#" onclick="goS('${s.id}');return false">Contatti</a>`}
@@ -218,7 +218,7 @@ function mostraScheda(){
  m.innerHTML=`<div class="wrap ${t[0]}"><div class="bar"><button onclick="go('home')">← Pratiche</button><select onchange="setTipo(this.value)">${TIPI.map(x=>o(x,t)).join("")}</select>
  <label class="ck"><input type="checkbox" ${s.chiusa?"checked":""} onchange="u('chiusa',this.checked)">Pratica chiusa</label><button class="del" onclick="del()">Elimina</button></div>
  <section><div class="g">${fi("Nome e cognome","nome","","wide")}${t==="Entrata"?fi("Scuola","scuola","sc"):""}${fi("Indirizzo (facoltativo)","indirizzo","adm",t==="Entrata"?"":"wide")}
- <label>Classe<select onchange="u('classe',this.value);mostraScheda()"><option value="" ${s.classe?"":"selected"}>—</option>${[1,2,3,4,5].map(c=>o(c,s.classe)).join("")}</select></label>${fi("Sezione","sez")}
+ <label>Classe<select onchange="u('classe',this.value);mostraScheda()"><option value="" ${s.classe?"":"selected"}>—</option>${[1,2,3,4,5].map(c=>o(c,s.classe)).join("")}</select></label>${fi("Sezione","sez")}<p class="hint wide" id="mi" style="margin:0">${lnk(s.scuola,s.indirizzo)}</p>
  ${y?`${fi("Scuola media","media")}${fi("Voto di uscita","voto")}${fi("Consiglio orientativo","cons","","wide")}
  ${s.pdf?`<p class="ck wide"><b>${esc(s.pdf.name)}</b><button onclick="rmpdf()">Rimuovi PDF</button></p>`:`<label class="wide">Allega PDF del consiglio di riorientamento (facoltativo)<input type="file" accept="application/pdf" onchange="up(this)"></label>`}`:""}</div>${y&&s.pdf?`<iframe id="pv"></iframe>`:""}</section>
  <section><label>Note<textarea rows="7" placeholder="Bocciature, debiti, materie insufficienti, impressioni…" oninput="u('note',this.value)">${esc(s.note)}</textarea></label></section>
@@ -241,8 +241,8 @@ function schools(){
  d.innerHTML=`<section><div class="g"><label>Nome<input value="${esc(s.nome)}" oninput="us('nome',this.value)"></label><label>Telefono segreteria<input value="${esc(s.tel)}" oninput="us('tel',this.value)"></label></div></section>
  <section><h2>Contatti</h2>${s.ct.map((x,i)=>`<div class="ct"><input placeholder="Nome e cognome" value="${esc(x.n)}" oninput="uc(${i},'n',this.value)"><input placeholder="Email" value="${esc(x.e)}" oninput="uc(${i},'e',this.value)"><button onclick="rc(${i})">Togli</button></div>`).join("")}
  <p><button onclick="ac()">+ Aggiungi contatto</button></p></section>
- <section><h2>Indirizzi</h2>
- ${s.ind.map((x,i)=>`<div class="ind"><input placeholder="Indirizzo" value="${esc(x.n)}" oninput="ui(${i},'n',this.value)"><button onclick="ri(${i})">Togli</button></div>`).join("")}
+ <section><h2>Indirizzi e curricoli</h2><p class="hint">Link alla pagina o al PDF che descrive il curricolo. I link già presenti vengono dal sito della Provincia: dove un PDF vale per più indirizzi, il link è lo stesso.</p>
+ ${s.ind.map((x,i)=>`<div class="ind"><input placeholder="Indirizzo" value="${esc(x.n)}" oninput="ui(${i},'n',this.value)"><input placeholder="Link al curricolo" value="${esc(x.u)}" oninput="ui(${i},'u',this.value)">${x.u?`<a href="${esc(x.u)}" target="_blank" rel="noopener">Apri</a>`:"<span></span>"}<button onclick="ri(${i})">Togli</button></div>`).join("")}
  <p><button onclick="ai()">+ Aggiungi indirizzo</button></p></section>
  <p><button class="del" onclick="delS()">Elimina scuola</button></p>`}
 function newS(){const s={id:uid(),nome:"Nuova scuola",tel:"",ind:[],ct:[]};db.sc.push(s);ssel=s.id;save();schools()}
