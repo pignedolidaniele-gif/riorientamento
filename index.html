@@ -67,6 +67,9 @@ iframe{width:100%;height:520px;border:1px solid var(--ln);border-radius:9px;marg
 .wrap.E{--c:var(--in)}.wrap.U{--c:var(--out)}.wrap.I{--c:var(--it)}
 .two{display:grid;grid-template-columns:300px 1fr;gap:22px;align-items:start}
 .sl .it{padding:10px 14px;border-radius:12px;background:var(--s);box-shadow:0 1px 4px var(--sh);margin-bottom:8px;cursor:pointer;border-left:6px solid transparent}
+.sl .it.hid{opacity:.5}
+#cm{position:fixed;z-index:20;background:var(--s);border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.25);padding:5px}
+#cm button{border:0;width:100%;text-align:left}
 .sl .it.on{border-left-color:var(--ac)}.sl .it small{color:var(--mu);display:block}
 dialog{background:var(--s);color:var(--ink);border:0;border-radius:16px;box-shadow:0 10px 40px rgba(0,0,0,.3);width:min(640px,92vw)}
 dialog::backdrop{background:rgba(30,20,40,.35)}
@@ -122,7 +125,7 @@ S("Liceo paritario San Gregorio Magno","Sant'Ilario d'Enza","Via Mons. Pietro Ma
 S("IIS P. Gobetti","Scandiano","Via della Repubblica 41","0522 855485","reis00300n@istruzione.it","http://www.istitutogobetti.edu.it/",[["Liceo scientifico","184_Gobetti"],["Liceo linguistico","185_Gobetti"],["Tecnico AFM relazioni internazionali per il marketing","186-187_Gobetti"],["Tecnico informatica e telecomunicazioni (informatica)","188-189_Gobetti"],["Tecnico meccanica, meccatronica ed energia","188-189_Gobetti"],["Professionale manutenzione e assistenza tecnica","190_Gobetti"],["Professionale servizi per la sanità e l'assistenza sociale","191_Gobetti"]])];
 const OLD_DEFAULT="Liceo Ariosto-Spallanzani (Reggio Emilia)|Liceo Matilde di Canossa (Reggio Emilia)|Liceo Aldo Moro (Reggio Emilia)|IIS Nobili (Reggio Emilia)|IIS Pascal (Reggio Emilia)|IIS Galvani-Iodi (Reggio Emilia)|IIS Motti (Reggio Emilia)|IIS Chierici (Reggio Emilia)|IIS Filippo Re (Reggio Emilia)|IIS Silvio d'Arzo (Montecchio Emilia)|IIS Cattaneo-Dall'Aglio (Castelnovo ne' Monti)|Liceo Corso (Correggio)|IIS Einaudi (Correggio)|IIS Gobetti (Scandiano)|IIS Carrara (Guastalla)".split("|");
 let db={students:[],sc:null,stale:10};
-let view="home",sel=null,ssel=null,Q="";
+let view="home",sel=null,ssel=null,Q="",showHid=false;
 const TIPI=["Entrata","Uscita","Interno"];
 const cur=()=>db.students.find(s=>s.id===sel);
 const csc=()=>db.sc.find(x=>x.id===ssel);
@@ -177,7 +180,7 @@ function nav(){const bk=db.lastBackup?"ultimo "+new Date(db.lastBackup).toLocale
  $("#top").innerHTML=`<button class="${view==="home"?"on":""}" onclick="go('home')">Pratiche</button><button onclick="backup()">Backup</button><button class="${view==="schools"?"on":""}" onclick="go('schools')">Scuole</button><button onclick="$('#dl').showModal()">Impostazioni</button><small>${bk}</small>`}
 function go(v){view=v;if(v!=="student")sel=null;render()}
 function render(){nav();$("#plus").style.display=view==="home"?"":"none";$("#q").style.display=view==="student"?"none":"";
- $("#sc").innerHTML=db.sc.slice().sort((a,b)=>a.nome.localeCompare(b.nome)).map(x=>`<option value="${esc(x.nome)}">`).join("");
+ $("#sc").innerHTML=db.sc.filter(x=>!x.nasc).sort((a,b)=>a.nome.localeCompare(b.nome)).map(x=>`<option value="${esc(x.nome)}">`).join("");
  if(view==="home")home();else if(view==="student")mostraScheda();else schools()}
 function onSearch(){view==="home"?home():view==="schools"?slist():0}
 // ---- home: tre colonne
@@ -233,8 +236,8 @@ function mostraScheda(){
 }
 // ---- scuole: segreteria, indirizzi con link al curricolo, contatti
 function goS(id){ssel=id;view="schools";sel=null;render()}
-function slist(){const q=Q.toLowerCase(),l=db.sc.filter(x=>x.nome.toLowerCase().includes(q)).sort((a,b)=>a.nome.localeCompare(b.nome));
- $("#sl").innerHTML=`<p><button class="p" onclick="newS()">+ Nuova scuola</button></p>`+l.map(x=>`<div class="it ${x.id===ssel?"on":""}" onclick="ssel='${x.id}';schools()"><b>${esc(x.nome)||"(senza nome)"}</b><small>${esc(x.tel)||"nessun telefono"}${x.ct.length?" · "+x.ct.length+(x.ct.length>1?" contatti":" contatto"):""}</small></div>`).join("")}
+function slist(){const q=Q.toLowerCase(),nh=db.sc.filter(x=>x.nasc).length,l=db.sc.filter(x=>x.nome.toLowerCase().includes(q)&&(showHid||!x.nasc)).sort((a,b)=>a.nome.localeCompare(b.nome));
+ $("#sl").innerHTML=`<p><button class="p" onclick="newS()">+ Nuova scuola</button></p>${nh?`<label class="ck"><input type="checkbox" ${showHid?"checked":""} onchange="showHid=this.checked;slist()">Mostra nascoste (${nh})</label>`:""}`+l.map(x=>`<div class="it ${x.id===ssel?"on":""}${x.nasc?" hid":""}" oncontextmenu="cmenu(event,'${x.id}')" onclick="ssel='${x.id}';schools()"><b>${esc(x.nome)||"(senza nome)"}</b><small>${x.nasc?"nascosta · ":""}${esc(x.tel)||"nessun telefono"}${x.ct.length?" · "+x.ct.length+(x.ct.length>1?" contatti":" contatto"):""}</small></div>`).join("")}
 function schools(){
  const m=$("#main");m.innerHTML=`<div class="two"><div class="sl" id="sl"></div><div id="sd"></div></div>`;slist();
  const s=csc(),d=$("#sd");if(!s){d.innerHTML='<p class="empty">Scegli una scuola a sinistra.</p>';return}
@@ -244,7 +247,13 @@ function schools(){
  <section><h2>Indirizzi e curricoli</h2><p class="hint">Link alla pagina o al PDF che descrive il curricolo. I link già presenti vengono dal sito della Provincia: dove un PDF vale per più indirizzi, il link è lo stesso.</p>
  ${s.ind.map((x,i)=>`<div class="ind"><input placeholder="Indirizzo" value="${esc(x.n)}" oninput="ui(${i},'n',this.value)"><input placeholder="Link al curricolo" value="${esc(x.u)}" oninput="ui(${i},'u',this.value)">${x.u?`<a href="${esc(x.u)}" target="_blank" rel="noopener">Apri</a>`:"<span></span>"}<button onclick="ri(${i})">Togli</button></div>`).join("")}
  <p><button onclick="ai()">+ Aggiungi indirizzo</button></p></section>
- <p><button class="del" onclick="delS()">Elimina scuola</button></p>`}
+ <p><button onclick="toggleHid('${s.id}')">${s.nasc?"Mostra scuola":"Nascondi scuola"}</button> <button class="del" onclick="delS()">Elimina scuola</button></p>`}
+function closeCm(){const c=$("#cm");if(c)c.remove()}
+function cmenu(e,id){e.preventDefault();closeCm();const s=db.sc.find(x=>x.id===id),c=document.createElement("div");c.id="cm";
+ c.innerHTML=`<button onclick="toggleHid('${id}')">${s.nasc?"Mostra scuola":"Nascondi scuola"}</button>`;
+ c.style.left=Math.min(e.clientX,innerWidth-180)+"px";c.style.top=Math.min(e.clientY,innerHeight-60)+"px";document.body.appendChild(c)}
+document.addEventListener("click",e=>{if(!e.target.closest("#cm"))closeCm()});document.addEventListener("keydown",e=>{if(e.key==="Escape")closeCm()});addEventListener("scroll",closeCm,true);
+function toggleHid(id){closeCm();const s=db.sc.find(x=>x.id===id);s.nasc=!s.nasc;if(s.nasc&&!showHid&&ssel===id)ssel=null;save();render()}
 function newS(){const s={id:uid(),nome:"Nuova scuola",tel:"",ind:[],ct:[]};db.sc.push(s);ssel=s.id;save();schools()}
 function delS(){const s=csc();if(confirm("Eliminare "+s.nome+" con indirizzi e contatti?")){db.sc=db.sc.filter(x=>x!==s);ssel=null;save();schools()}}
 function us(k,v){csc()[k]=v;save();slist()}
