@@ -91,6 +91,9 @@ dialog textarea{height:160px}
  <p class="hint">Cartella di destinazione: <b id="dn">nessuna</b>. "Backup" scrive qui un file con la data del giorno, PDF compresi. La scelta della cartella funziona in Chrome ed Edge; in Safari il file viene scaricato.</p>
  <button onclick="pickDir()">Scegli cartella</button>
  <label style="display:inline-block;margin-left:8px">Ripristina da file <input type="file" accept=".json" onchange="imp(this)"></label>
+ <h2 style="margin-top:18px">Backup automatico</h2>
+ <label class="ck"><input id="aut" type="checkbox" onchange="db.autoOff=!this.checked;save();nav()">Salva un backup nella cartella scelta quando chiudi l'app e dopo ogni modifica</label>
+ <p class="hint">Serve aver scelto la cartella. Dopo aver riaperto il browser può servire un clic su "Attiva backup automatico" in alto.</p>
  <h2 style="margin-top:18px">Avvisi</h2>
  <label>Segnala le pratiche ferme dopo (giorni)<input id="stl" type="number" min="1" style="width:100px" onchange="db.stale=Math.max(1,+this.value||10);save();render()"></label>
  <h2 style="margin-top:18px">Elenco scuole</h2>
@@ -164,21 +167,27 @@ function migrate(){
   delete db.schools;delete db.contacts;delete db.addr}
 }
 async function load(){try{const v=await kget("db");if(v)db=v}catch(e){alert("Archivio locale non disponibile: i dati non verranno salvati.")}migrate();save()}
-let tm;function save(){clearTimeout(tm);tm=setTimeout(flush,150)}
+let autoOK=false,DIRH=null,dirty=false,tm,ta;
+function save(){dirty=true;clearTimeout(tm);tm=setTimeout(flush,150);if(autoOK&&!db.autoOff){clearTimeout(ta);ta=setTimeout(autoBackup,8000)}}
 function flush(){clearTimeout(tm);try{if(DBH){DBH.transaction("k","readwrite").objectStore("k").put(db,"db");return}}catch(e){}kputv("db",db).catch(()=>alert("Salvataggio non riuscito. Scarica un backup."))}
-addEventListener("pagehide",flush);document.addEventListener("visibilitychange",()=>{if(document.hidden)flush()});
+addEventListener("pagehide",()=>{flush();hideBackup()});document.addEventListener("visibilitychange",()=>{if(document.hidden){flush();hideBackup()}});addEventListener("focus",()=>refreshPerm());
 function restoreSeed(){let n=0;SEED().forEach(s=>{if(!findSc(s.nome)){db.sc.push(s);n++}});save();render();alert(n?n+" scuole aggiunte.":"Nessuna scuola mancante.")}
 // ---- backup in cartella scelta una volta sola
 async function dirName(){try{const h=await kget("dir");$("#dn").textContent=h?h.name:"nessuna"}catch(e){}
- $("#stl").value=db.stale;nav()}
+ $("#stl").value=db.stale;$("#aut").checked=!db.autoOff;nav()}
 async function pickDir(){if(!window.showDirectoryPicker){alert("Questo browser non permette di scegliere una cartella: usa Chrome o Edge.");return}
- try{const h=await showDirectoryPicker({mode:"readwrite"});await kputv("dir",h);dirName();return h}catch(e){}}
+ try{const h=await showDirectoryPicker({mode:"readwrite"});await kputv("dir",h);DIRH=h;autoOK=true;dirName();return h}catch(e){}}
+async function refreshPerm(){try{const h=await kget("dir");DIRH=h||null;autoOK=!!h&&(await h.queryPermission({mode:"readwrite"}))==="granted"}catch(e){autoOK=false}nav()}
+async function enableAuto(){if(!DIRH)return;try{autoOK=(await DIRH.requestPermission({mode:"readwrite"}))==="granted"}catch(e){autoOK=false}nav();if(autoOK&&dirty)autoBackup()}
+async function writeBackup(h){dirty=false;const f=await h.getFileHandle("riorientamenti-"+new Date().toISOString().slice(0,10)+".json",{create:true}),w=await f.createWritable();
+ await w.write(JSON.stringify(db));await w.close();db.lastBackup=Date.now();kputv("db",db);nav();return f.name}
+async function autoBackup(){if(!autoOK||!DIRH||db.autoOff)return;try{await writeBackup(DIRH)}catch(e){autoOK=false;nav()}}
+function hideBackup(){if(autoOK&&DIRH&&!db.autoOff&&dirty){clearTimeout(ta);writeBackup(DIRH).catch(()=>{})}}
 async function backup(){
  if(!window.showDirectoryPicker){exp();return}
  let h=await kget("dir");if(!h)h=await pickDir();if(!h)return;
  try{const o={mode:"readwrite"};if(await h.queryPermission(o)!=="granted"&&await h.requestPermission(o)!=="granted")return;
-  const f=await h.getFileHandle("riorientamenti-"+new Date().toISOString().slice(0,10)+".json",{create:true}),w=await f.createWritable();
-  await w.write(JSON.stringify(db));await w.close();db.lastBackup=Date.now();save();nav();toast("Backup salvato",`Cartella «${h.name}» · ${f.name}`)}
+  DIRH=h;autoOK=true;const n=await writeBackup(h);toast("Backup salvato",`Cartella «${h.name}» · ${n}`)}
  catch(e){alert("Backup non riuscito: "+e.message)}}
 function exp(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:"application/json"}));a.download="riorientamenti-"+new Date().toISOString().slice(0,10)+".json";a.click();db.lastBackup=Date.now();save();nav();toast("Backup scaricato",a.download)}
 function imp(i){const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.students)throw 0;if(confirm("Il ripristino sostituisce tutti i dati attuali. Continuare?")){db=d;migrate();save();view="home";sel=ssel=null;render();dirName();$("#dl").close()}}catch(e){alert("File non valido.")}};r.readAsText(f)}
@@ -187,7 +196,7 @@ function toast(t,d){let e=$("#toast");if(!e){e=document.createElement("div");e.i
  e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),4000)}
 // ---- navigazione
 function nav(){const bk=db.lastBackup?"ultimo "+new Date(db.lastBackup).toLocaleString("it-IT",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"nessun backup";
- $("#top").innerHTML=`<button class="${view==="home"?"on":""}" onclick="go('home')">Pratiche</button><button onclick="backup()">Backup</button><button class="${view==="schools"?"on":""}" onclick="go('schools')">Scuole</button><button onclick="$('#dl').showModal()">Impostazioni</button><small>${bk}</small>`}
+ $("#top").innerHTML=`<button class="${view==="home"?"on":""}" onclick="go('home')">Pratiche</button><button onclick="backup()">Backup</button><button class="${view==="schools"?"on":""}" onclick="go('schools')">Scuole</button><button onclick="$('#dl').showModal()">Impostazioni</button><small>${bk}</small>${DIRH&&!autoOK&&!db.autoOff?`<button class="p" style="margin-left:auto" onclick="enableAuto()" title="Dopo aver riaperto il browser serve un clic per riattivarlo">Attiva backup automatico</button>`:""}`}
 function go(v){view=v;if(v!=="student")sel=null;render()}
 function render(){nav();$("#plus").style.display=view==="home"?"":"none";$("#q").style.display=view==="student"?"none":"";
  $("#sc").innerHTML=db.sc.filter(x=>!x.nasc).sort((a,b)=>a.nome.localeCompare(b.nome)).map(x=>`<option value="${esc(x.nome)}">`).join("");
@@ -281,5 +290,5 @@ function rc(i){csc().ct.splice(i,1);save();schools()}
 function noac(){document.querySelectorAll("input:not([data-na]),textarea:not([data-na])").forEach(e=>{e.setAttribute("data-na","1");e.setAttribute("autocomplete","off");if(e.type!=="file"){e.name="f"+Math.random().toString(36).slice(2,9);e.setAttribute("data-lpignore","true")}})}
 new MutationObserver(noac).observe(document.body,{childList:true,subtree:true});noac();
 if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
-load().then(()=>{dirName();render();navigator.storage?.persist?.()});
+load().then(()=>{refreshPerm();dirName();render();navigator.storage?.persist?.()});
 </script></body></html>
