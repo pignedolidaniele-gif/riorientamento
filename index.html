@@ -68,6 +68,8 @@ iframe{width:100%;height:520px;border:1px solid var(--ln);border-radius:9px;marg
 .two{display:grid;grid-template-columns:300px 1fr;gap:22px;align-items:start}
 .sl .it{padding:10px 14px;border-radius:12px;background:var(--s);box-shadow:0 1px 4px var(--sh);margin-bottom:8px;cursor:pointer;border-left:6px solid transparent}
 .sl .it.hid{opacity:.5}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);display:flex;gap:12px;align-items:center;background:var(--in);color:#fff;padding:12px 22px;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.3);z-index:30;opacity:0;pointer-events:none;transition:opacity .25s}
+#toast.on{opacity:1}#toast small{display:block;opacity:.9}
 #cm{position:fixed;z-index:20;background:var(--s);border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.25);padding:5px}
 #cm button{border:0;width:100%;text-align:left}
 .sl .it.on{border-left-color:var(--ac)}.sl .it small{color:var(--mu);display:block}
@@ -95,7 +97,7 @@ dialog textarea{height:160px}
 <script>
 const $=s=>document.querySelector(s),esc=x=>String(x??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const uid=()=>"x"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-const CH={Entrata:["Colloquio con la famiglia","Riportare al dirigente","Risentire la famiglia","Aggiornare il drive della segreteria (se disponibile)"],Uscita:["Colloquio con la famiglia (se richiesto)"]};
+const CH={Entrata:["Colloquio con la famiglia","Riportare al dirigente","Avvisare il consiglio di classe","Risentire la famiglia","Aggiornare il drive della segreteria (se disponibile)"],Uscita:["Colloquio con la famiglia (se richiesto)"]};
 // ---- elenco iniziale: scuole, indirizzi e PDF dei curricoli (sito Provincia di Reggio Emilia, "La Provincia che orienta")
 const B="https://www.provincia.re.it/wp-content/uploads/2025/12/";
 const S=(nome,comune,via,tel,email,sito,ind)=>({id:uid(),nome,comune,via,tel,email,sito,ind:ind.map(([n,f])=>({n,u:f?B+f+".pdf":""})),ct:[]});
@@ -141,6 +143,7 @@ function migrate(){
  db.students=db.students||[];db.stale=db.stale||10;
  db.students.forEach(s=>{
   if(Array.isArray(s.check))s.check={[s.tipo]:s.check};s.check=s.check||{};s.dest=s.dest||[];
+  if(!s.m4){s.m4=1;const c=s.check.Entrata;if(c&&c.length>2)c.splice(2,0,false)}
   if(!s.m3){s.m3=1;if(s.tipo!=="Entrata")s.scuola=MORO}
   if(!s.m2){s.m2=1;
    if(s.cognome){s.nome=(s.cognome+" "+(s.nome||"")).trim();s.cognome=""}
@@ -171,10 +174,13 @@ async function backup(){
  let h=await kget("dir");if(!h)h=await pickDir();if(!h)return;
  try{const o={mode:"readwrite"};if(await h.queryPermission(o)!=="granted"&&await h.requestPermission(o)!=="granted")return;
   const f=await h.getFileHandle("riorientamenti-"+new Date().toISOString().slice(0,10)+".json",{create:true}),w=await f.createWritable();
-  await w.write(JSON.stringify(db));await w.close();db.lastBackup=Date.now();save();nav()}
+  await w.write(JSON.stringify(db));await w.close();db.lastBackup=Date.now();save();nav();toast("Backup salvato",`Cartella «${h.name}» · ${f.name}`)}
  catch(e){alert("Backup non riuscito: "+e.message)}}
-function exp(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:"application/json"}));a.download="riorientamenti-"+new Date().toISOString().slice(0,10)+".json";a.click();db.lastBackup=Date.now();save();nav()}
+function exp(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:"application/json"}));a.download="riorientamenti-"+new Date().toISOString().slice(0,10)+".json";a.click();db.lastBackup=Date.now();save();nav();toast("Backup scaricato",a.download)}
 function imp(i){const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.students)throw 0;if(confirm("Il ripristino sostituisce tutti i dati attuali. Continuare?")){db=d;migrate();save();view="home";sel=ssel=null;render();dirName();$("#dl").close()}}catch(e){alert("File non valido.")}};r.readAsText(f)}
+function toast(t,d){let e=$("#toast");if(!e){e=document.createElement("div");e.id="toast";e.setAttribute("role","status");document.body.appendChild(e)}
+ e.innerHTML=`<svg width="18" height="18" viewBox="0 0 14 14"><path d="M2 7.5l3.2 3L12 3.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b>${esc(t)}</b>${d?`<small>${esc(d)}</small>`:""}</div>`;
+ e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),4000)}
 // ---- navigazione
 function nav(){const bk=db.lastBackup?"ultimo "+new Date(db.lastBackup).toLocaleString("it-IT",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"nessun backup";
  $("#top").innerHTML=`<button class="${view==="home"?"on":""}" onclick="go('home')">Pratiche</button><button onclick="backup()">Backup</button><button class="${view==="schools"?"on":""}" onclick="go('schools')">Scuole</button><button onclick="$('#dl').showModal()">Impostazioni</button><small>${bk}</small>`}
@@ -196,7 +202,7 @@ function home(){
   return `<div class="col ${t[0]}"><h1>${t.toUpperCase()}<small>${a.length}</small></h1>${a.map(({s,p})=>{const g=days(s);
    return `<div class="row${p.ok?" done":""}" onclick="open_('${s.id}')"><div class="tx"><b>${esc(s.nome)||"(senza nome)"}</b><small>${[cl(s),s.tipo==="Entrata"?esc(s.scuola):""].filter(Boolean).join(" · ")}${s.tipo==="Uscita"&&s.dest.length?" → "+esc(dests(s)):""}${!p.ok&&g>=db.stale?` · <span class="st">fermo da ${g} giorni</span>`:""}</small></div>${p.ok?"":p.t?`<span class="pr">${p.d}/${p.t}</span>`:""}</div>`}).join("")||'<p class="empty">Nessuno studente.</p>'}</div>`}).join("")}</div>`}
 function open_(id){sel=id;view="student";render()}
-function add(t){$("#nw").close();const s={id:uid(),tipo:t,nome:"",scuola:t==="Entrata"?"":MORO,indirizzo:"",classe:"",sez:"",check:{},dest:[],note:"",prog:"",m2:1,upd:Date.now()};db.students.push(s);save();open_(s.id)}
+function add(t){$("#nw").close();const s={id:uid(),tipo:t,nome:"",scuola:t==="Entrata"?"":MORO,indirizzo:"",classe:"",sez:"",check:{},dest:[],note:"",prog:"",m2:1,m3:1,m4:1,upd:Date.now()};db.students.push(s);save();open_(s.id)}
 // ---- scheda studente
 function u(k,v){const s=cur();s[k]=v;s.upd=Date.now();save()}
 function ck(i,v){const s=cur();chk(s)[i]=v;s.upd=Date.now();save()}
