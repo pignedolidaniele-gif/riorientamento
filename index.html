@@ -68,6 +68,9 @@ iframe{width:100%;height:520px;border:1px solid var(--ln);border-radius:9px;marg
 .two{display:grid;grid-template-columns:300px 1fr;gap:22px;align-items:start}
 .sl .it{padding:10px 14px;border-radius:12px;background:var(--s);box-shadow:0 1px 4px var(--sh);margin-bottom:8px;cursor:pointer;border-left:6px solid transparent}
 .sl .it.hid{opacity:.5}
+.acc{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:2px 0 8px 27px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--c) 10%,var(--s));font-weight:600}
+.seg{display:inline-flex}.seg button{border-radius:0;padding:5px 16px}.seg button:first-child{border-radius:9px 0 0 9px}.seg button:last-child{border-radius:0 9px 9px 0;margin-left:-1.5px}
+.seg button.on{background:var(--c);color:#fff;border-color:var(--c)}
 #toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);display:flex;gap:12px;align-items:center;background:var(--in);color:#fff;padding:12px 22px;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.3);z-index:30;opacity:0;pointer-events:none;transition:opacity .25s}
 #toast.on{opacity:1}#toast small{display:block;opacity:.9}
 #cm{position:fixed;z-index:20;background:var(--s);border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.25);padding:5px}
@@ -97,7 +100,7 @@ dialog textarea{height:160px}
 <script>
 const $=s=>document.querySelector(s),esc=x=>String(x??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const uid=()=>"x"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-const CH={Entrata:["Colloquio con la famiglia","Riportare al dirigente","Avvisare il consiglio di classe","Risentire la famiglia","Aggiornare il drive della segreteria (se disponibile)"],Uscita:["Colloquio con la famiglia (se richiesto)"]};
+const CH={Entrata:["Colloquio con la famiglia","Riportare al dirigente","Risentire la famiglia","Aggiornare il drive della segreteria","Avvisare il consiglio di classe","Inserire in elenco classe"],Uscita:["Colloquio con la famiglia (se richiesto)"]};
 // ---- elenco iniziale: scuole, indirizzi e PDF dei curricoli (sito Provincia di Reggio Emilia, "La Provincia che orienta")
 const B="https://www.provincia.re.it/wp-content/uploads/2025/12/";
 const S=(nome,comune,via,tel,email,sito,ind)=>({id:uid(),nome,comune,via,tel,email,sito,ind:ind.map(([n,f])=>({n,u:f?B+f+".pdf":""})),ct:[]});
@@ -144,6 +147,7 @@ function migrate(){
  db.students.forEach(s=>{
   if(Array.isArray(s.check))s.check={[s.tipo]:s.check};s.check=s.check||{};s.dest=s.dest||[];
   if(!s.m4){s.m4=1;const c=s.check.Entrata;if(c&&c.length>2)c.splice(2,0,false)}
+  if(!s.m5){s.m5=1;const c=s.check.Entrata;if(c&&c.length>2){const g=i=>!!c[i];s.check.Entrata=[g(0),g(1),g(3),g(4),g(2),false]}}
   if(!s.m3){s.m3=1;if(s.tipo!=="Entrata")s.scuola=MORO}
   if(!s.m2){s.m2=1;
    if(s.cognome){s.nome=(s.cognome+" "+(s.nome||"")).trim();s.cognome=""}
@@ -190,7 +194,9 @@ function render(){nav();$("#plus").style.display=view==="home"?"":"none";$("#q")
  if(view==="home")home();else if(view==="student")mostraScheda();else schools()}
 function onSearch(){view==="home"?home():view==="schools"?slist():0}
 // ---- home: tre colonne
-const prog=s=>{if(s.tipo!=="Entrata")return{t:0,d:0,ok:!!s.chiusa};const t=CH.Entrata.length,d=CH.Entrata.filter((_,i)=>chk(s)[i]).length;return{t,d,ok:!!s.chiusa}};
+const acc=s=>!!chk(s)[1]&&s.acc==="si";
+const vis=(s,i)=>i<3||acc(s);
+const prog=s=>{if(s.tipo!=="Entrata")return{t:0,d:0,ok:!!s.chiusa};const v=CH.Entrata.map((_,i)=>i).filter(i=>vis(s,i));return{t:v.length,d:v.filter(i=>chk(s)[i]).length,ok:!!s.chiusa}};
 const days=s=>Math.floor((Date.now()-s.upd)/864e5);
 const MORO="Liceo A. Moro";
 const cl=s=>s.classe?s.classe+"ª"+esc(s.sez||""):"";
@@ -202,10 +208,12 @@ function home(){
   return `<div class="col ${t[0]}"><h1>${t.toUpperCase()}<small>${a.length}</small></h1>${a.map(({s,p})=>{const g=days(s);
    return `<div class="row${p.ok?" done":""}" onclick="open_('${s.id}')"><div class="tx"><b>${esc(s.nome)||"(senza nome)"}</b><small>${[cl(s),s.tipo==="Entrata"?esc(s.scuola):""].filter(Boolean).join(" · ")}${s.tipo==="Uscita"&&s.dest.length?" → "+esc(dests(s)):""}${!p.ok&&g>=db.stale?` · <span class="st">fermo da ${g} giorni</span>`:""}</small></div>${p.ok?"":p.t?`<span class="pr">${p.d}/${p.t}</span>`:""}</div>`}).join("")||'<p class="empty">Nessuno studente.</p>'}</div>`}).join("")}</div>`}
 function open_(id){sel=id;view="student";render()}
-function add(t){$("#nw").close();const s={id:uid(),tipo:t,nome:"",scuola:t==="Entrata"?"":MORO,indirizzo:"",classe:"",sez:"",check:{},dest:[],note:"",prog:"",m2:1,m3:1,m4:1,upd:Date.now()};db.students.push(s);save();open_(s.id)}
+function add(t){$("#nw").close();const s={id:uid(),tipo:t,nome:"",scuola:t==="Entrata"?"":MORO,indirizzo:"",classe:"",sez:"",check:{},dest:[],note:"",prog:"",m2:1,m3:1,m4:1,m5:1,upd:Date.now()};db.students.push(s);save();open_(s.id)}
 // ---- scheda studente
 function u(k,v){const s=cur();s[k]=v;s.upd=Date.now();save()}
-function ck(i,v){const s=cur();chk(s)[i]=v;s.upd=Date.now();save()}
+function ck(i,v){const s=cur();chk(s)[i]=v;s.upd=Date.now();save();if(i===1)mostraScheda()}
+function setAcc(v){const s=cur();s.acc=s.acc===v?"":v;s.upd=Date.now();save();mostraScheda()}
+const accBlock=s=>`<div class="acc"><span>Disponibilità accoglienza</span><span class="seg"><button class="${s.acc==="si"?"on":""}" onclick="setAcc('si')">Sì</button><button class="${s.acc==="no"?"on":""}" onclick="setAcc('no')">No</button></span>${s.acc==="si"?`<input placeholder="Classe di accoglienza" value="${esc(s.accCl)}" oninput="u('accCl',this.value)" style="width:190px">`:""}</div>`;
 function ud(i,k,v){const s=cur();s.dest[i][k]=v;s.upd=Date.now();save();dinfo(i)}
 function adddest(){const s=cur();s.dest.push({scuola:"",ind:""});s.upd=Date.now();save();mostraScheda()}
 function dd(i){const s=cur();s.dest.splice(i,1);save();mostraScheda()}
@@ -231,7 +239,7 @@ function mostraScheda(){
  ${y?`${fi("Scuola media","media")}${fi("Voto di uscita","voto")}${fi("Consiglio orientativo","cons","","wide")}
  ${s.pdf?`<p class="ck wide"><b>${esc(s.pdf.name)}</b><button onclick="rmpdf()">Rimuovi PDF</button></p>`:`<label class="wide">Allega PDF del consiglio di riorientamento (facoltativo)<input type="file" accept="application/pdf" onchange="up(this)"></label>`}`:""}</div>${y&&s.pdf?`<iframe id="pv"></iframe>`:""}</section>
  <section><label>Note<textarea rows="7" placeholder="Bocciature, debiti, materie insufficienti, impressioni…" oninput="u('note',this.value)">${esc(s.note)}</textarea></label></section>
- ${t==="Entrata"?`<section><h2>Da fare</h2>${CH.Entrata.map((x,i)=>`<label class="ck"><input type="checkbox" ${chk(s)[i]?"checked":""} onchange="ck(${i},this.checked)">${x}</label>`).join("")}</section>`:""}
+ ${t==="Entrata"?`<section><h2>Da fare</h2>${CH.Entrata.map((x,i)=>vis(s,i)?`<label class="ck"><input type="checkbox" ${chk(s)[i]?"checked":""} onchange="ck(${i},this.checked)">${x}</label>${i===1&&chk(s)[1]?accBlock(s):""}`:"").join("")}</section>`:""}
  ${t==="Uscita"?`<section><h2>Scuole di interesse</h2>${s.dest.map((d,i)=>`<div class="dest"><input list="sc" placeholder="Scuola" value="${esc(d.scuola)}" oninput="ud(${i},'scuola',this.value)"><input list="ad${i}" placeholder="Indirizzo" value="${esc(d.ind)}" oninput="ud(${i},'ind',this.value)"><datalist id="ad${i}">${indOpts(d.scuola)}</datalist><button onclick="dd(${i})">Togli</button>
  <p class="hint wide3" id="dc${i}">${[lnk(d.scuola,d.ind),cinfo(d.scuola)].filter(Boolean).join(" · ")}</p></div>`).join("")}
  <p><button onclick="adddest()">+ Aggiungi scuola</button></p></section>`:""}
